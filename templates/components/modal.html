@@ -1,0 +1,30 @@
+{% comment %}
+Reusable Dark Bootstrap 5 Modal component.
+Usage:
+{% include "components/modal.html" with modal_id="registerModal" modal_title="Register Squad" modal_body_template="tournaments/partials/register_modal_body.html" %}
+{% endcomment %}
+<div class="modal fade" id="{{ modal_id }}" tabindex="-1" aria-labelledby="{{ modal_id }}Label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered {% if modal_size %}modal-{{ modal_size }}{% endif %}">
+        <div class="modal-content">
+            <div class="modal-header px-4 py-3">
+                <h2 class="modal-title h5 fw-bold mb-0" id="{{ modal_id }}Label">{{ modal_title }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-4">
+                {% if modal_body_template %}
+                    {% include modal_body_template %}
+                {% else %}
+                    <p class="ah-text-secondary mb-0">Modal content placeholder.</p>
+                {% endif %}
+            </div>
+            {% if modal_cta_label %}
+                <div class="modal-footer px-4 py-3">
+                    <button type="button" class="btn btn-ah-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    {% if modal_cta_url %}
+                        <a href="{{ modal_cta_url }}" class="btn btn-primary btn-sm">{{ modal_cta_label }}</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-label="Rocket League Tournament Banner">
+  <rect width="1200" height="480" fill="#0d1323"/>
+  <circle cx="945" cy="240" r="168" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="945" cy="240" r="112" fill="#13203a" stroke="#3b82f6" stroke-opacity="0.6" stroke-width="2.5"/>
+  <circle cx="945" cy="240" r="48" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="902,194 924,216 908,232 886,210" fill="#f8fafc"/>
+  <polygon points="988,194 1004,210 982,232 966,216" fill="#f8fafc"/>
+  <path d="M890 382H1000" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M680 440A260 260 0 0 1 1200 200" fill="none" stroke="#60a5fa" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="40" y="40" width="140" height="4" rx="2" fill="#38bdf8"/>
+</svg>

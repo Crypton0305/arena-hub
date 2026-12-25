@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Ironclad Tournaments">
+  <rect width="96" height="96" rx="18" fill="#161f32"/>
+  <rect x="2" y="2" width="92" height="92" rx="16" fill="none" stroke="#33415c" stroke-width="2"/>
+  <path d="M48 18L74 30V50C74 66 62 75 48 80C34 75 22 66 22 50V30Z" fill="none" stroke="#ef4444" stroke-width="6"/>
+  <path d="M48 34L60 40V50C60 58 54 63 48 66C42 63 36 58 36 50V40Z" fill="#f8fafc" fill-opacity="0.88"/>
+</svg>

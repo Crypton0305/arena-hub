@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% comment %}Organization settings + member roster (owner/manager only).{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:organizer_dashboard' %}">Organizer</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ organization.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            {% if organization.logo %}
+                <img src="{{ organization.logo.url }}" alt="{{ organization.name }}" class="ah-org-emblem-lg">
+            {% else %}
+                <span class="ah-brand-mark" style="width: 3rem; height: 3rem; font-size: 1.3rem;">O</span>
+            {% endif %}
+            <div>
+                <h1 class="h3 fw-bold mb-1">{{ organization.name }}</h1>
+                <div class="small ah-text-secondary d-flex align-items-center gap-2">
+                    {% if organization.is_verified %}
+                        {% include "components/status_badge.html" with status="verified" %}
+                    {% endif %}
+                    <span class="font-mono">/{{ organization.slug }}</span>
+                </div>
+            </div>
+        </div>
+        <a href="{% url 'accounts:member_add' organization.slug %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i>Add Member
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Settings form -->
+        <div class="col-lg-7">
+            <div class="ah-panel p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-gear text-info me-2"></i>Organization Settings</h2>
+                <form method="post" action="{% url 'accounts:organization_manage' organization.slug %}" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            {% include "components/form_field.html" with field=form.name placeholder="Organization name" %}
+                        </div>
+                        <div class="col-md-5">
+                            {% include "components/form_field.html" with field=form.region placeholder="Primary region" %}
+                        </div>
+                        <div class="col-12">
+                            {% include "components/form_field.html" with field=form.tagline placeholder="Short tagline shown on your profile" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.website placeholder="https://..." %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.discord_handle placeholder="discord_username" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.logo %}
+                        </div>
+                        <div class="col-12">
+                            {% include "components/form_field.html" with field=form.description placeholder="Describe your organization (2000 characters max)..." %}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4 mt-3">
+                        <i class="bi bi-check-lg me-1"></i>Save Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Members roster -->
+        <div class="col-lg-5">
+            <div class="ah-panel p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-people text-info me-2"></i>Members</h2>
+                    <span class="ah-badge ah-badge-info">{{ members|length }} total</span>
+                </div>
+
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                    {% for membership in members %}
+                        <li class="ah-panel-subtle p-2 px-3">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                <div class="min-w-0">
+                                    <span class="fw-semibold text-truncate d-block">{{ membership.user }}</span>
+                                    <span class="ah-text-muted font-mono" style="font-size: 0.75rem;">@{{ membership.user.username }}</span>
+                                </div>
+                                <span class="ah-badge {% if membership.role == 'owner' %}ah-badge-featured{% elif membership.role == 'manager' %}ah-badge-info{% else %}ah-badge-neutral{% endif %} flex-shrink-0">
+                                    {{ membership.get_role_display }}
+                                </span>
+                            </div>
+
+                            {% if not membership.is_active %}
+                                <div class="ah-text-muted" style="font-size: 0.75rem;"><i class="bi bi-slash-circle me-1"></i>Inactive member</div>
+                            {% endif %}
+
+                            {% if is_owner and membership.role != 'owner' %}
+                                {% if membership.user != user %}
+                                    <div class="d-flex gap-1 mt-2">
+                                        <form method="post" action="{% url 'accounts:member_update' organization.slug membership.pk %}" class="d-flex gap-1 flex-grow-1">
+                                            {% csrf_token %}
+                                            <select name="role" class="form-select form-select-sm" aria-label="Change role for {{ membership.user }}" style="max-width: 8.5rem;">
+                                                <option value="manager" {% if membership.role == 'manager' %}selected{% endif %}>Manager</option>
+                                                <option value="member" {% if membership.role == 'member' %}selected{% endif %}>Member</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-ah-secondary btn-sm">Save</button>
+                                        </form>
+                                        <form method="post" action="{% url 'accounts:member_remove' organization.slug membership.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-ah-ghost btn-sm text-danger" aria-label="Remove {{ membership.user }}">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            {% elif is_self_membership|default:False %}
+                            {% endif %}
+
+                            {% if membership.user == user and membership.role != 'owner' %}
+                                <form method="post" action="{% url 'accounts:member_remove' organization.slug membership.pk %}" class="mt-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ah-ghost btn-sm text-danger w-100">
+                                        <i class="bi bi-box-arrow-left me-1"></i>Leave Organization
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <p class="small ah-text-muted mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {% if is_owner %}As owner you can change member roles and remove members.{% else %}Managers can add member-role participants; only owners change roles or remove members.{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

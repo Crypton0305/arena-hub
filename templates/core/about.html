@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% comment %}
+Public About page: mission, platform capabilities, principles, stats, and CTA.
+{% endcomment %}
+
+{% block content %}
+<section class="ah-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">About</li>
+                    </ol>
+                </nav>
+                <h1 class="ah-hero-title" style="font-size: clamp(1.9rem, 3.4vw, 2.6rem);">
+                    Built for fair, structured competitive play
+                </h1>
+                <p class="ah-hero-lead">
+                    ArenaHub is a multi-game esports tournament platform connecting players,
+                    teams, and verified organizers. We handle brackets, registrations, and
+                    results so organizers can focus on running great events.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ah-section">
+    <div class="container">
+        <div class="row row-cols-2 row-cols-md-4 g-4 mb-5">
+            <div class="col">
+                <div class="ah-hero-stat">
+                    <div class="ah-hero-stat-value font-mono">{{ platform_stats.active_events }}</div>
+                    <div class="ah-hero-stat-label">Active Events</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-hero-stat">
+                    <div class="ah-hero-stat-value font-mono">{{ platform_stats.total_events }}</div>
+                    <div class="ah-hero-stat-label">Events To Date</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-hero-stat">
+                    <div class="ah-hero-stat-value font-mono">{{ platform_stats.supported_games }}</div>
+                    <div class="ah-hero-stat-label">Supported Games</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-hero-stat">
+                    <div class="ah-hero-stat-value font-mono">{{ platform_stats.verified_organizations }}</div>
+                    <div class="ah-hero-stat-label">Verified Organizers</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1"><i class="bi bi-stars"></i>What We Provide</span>
+                <h2 class="ah-section-title">Platform capabilities</h2>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-4 mb-5">
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number mb-3"><i class="bi bi-diagram-3"></i></div>
+                        <h3 class="h6 fw-bold mb-2">Multi-game tournament brackets</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Single elimination, double elimination, Swiss system, and round-robin
+                            formats across tactical FPS, MOBA, sports, and vehicular esports titles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number mb-3"><i class="bi bi-patch-check"></i></div>
+                        <h3 class="h6 fw-bold mb-2">Verified organizer network</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Every published event belongs to a vetted organization with a public
+                            track record of hosted events and distributed prizes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number mb-3"><i class="bi bi-clipboard-data"></i></div>
+                        <h3 class="h6 fw-bold mb-2">Transparent results &amp; standings</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Match results, standings tables, and prize breakdowns are published on
+                            every event page — no hidden brackets or unannounced rulings.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number mb-3"><i class="bi bi-people"></i></div>
+                        <h3 class="h6 fw-bold mb-2">Player-first registration</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Clear entry requirements, visible team capacity, and honest deadlines
+                            before you commit your roster to any event.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1"><i class="bi bi-shield-check"></i>Operating Principles</span>
+                <h2 class="ah-section-title">How we run the platform</h2>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="ah-panel p-4">
+                    <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-1-circle-fill text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Fair competition first.</strong>
+                                <span class="ah-text-secondary small d-block">
+                                    Published rulesets, defined tiebreakers, and punctual match windows on every event.
+                                </span>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-2-circle-fill text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Accountable organizers.</strong>
+                                <span class="ah-text-secondary small d-block">
+                                    Verified organizations are publicly measured by events hosted and prizes distributed.
+                                </span>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-3-circle-fill text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Open entry paths.</strong>
+                                <span class="ah-text-secondary small d-block">
+                                    Free-entry cups and open qualifiers keep emerging rosters in the competitive pipeline.
+                                </span>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-4-circle-fill text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Clear communication.</strong>
+                                <span class="ah-text-secondary small d-block">
+                                    Important dates, formats, and requirements are stated upfront on every event page.
+                                </span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="ah-cta-panel h-100 d-flex flex-column">
+                    <h2 class="h5 fw-bold mb-2">Ready to compete?</h2>
+                    <p class="small ah-text-secondary mb-4">
+                        Create a free account and join your first tournament today.
+                    </p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm px-3">Create Account</a>
+                        <a href="{% url 'tournaments:list' %}" class="btn btn-ah-ghost btn-sm px-3">Browse Events</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

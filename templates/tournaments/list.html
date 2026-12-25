@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% comment %}
+Events list: status tabs, search, game filter, pagination.
+HTMX live updates target #tournament-results (see partials/tournament_list_results.html).
+{% endcomment %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Events</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-1">Esports Tournaments &amp; Events</h1>
+            <p class="ah-text-secondary mb-0">
+                Browse all competitive events across supported titles — filter by game and status.
+            </p>
+        </div>
+        <div class="small ah-text-muted font-mono">
+            {{ total_results }} event{{ total_results|pluralize }} found
+        </div>
+    </div>
+
+    <!-- Status Tabs -->
+    <div class="ah-status-tabs mb-3">
+        <a
+            class="ah-tab-pill {% if not active_status %}active{% endif %}"
+            href="{% url 'tournaments:list' %}{% if status_base_qs %}?{{ status_base_qs }}{% endif %}"
+        >
+            All Events <span class="ah-tab-count">{{ status_counts.all }}</span>
+        </a>
+        <a
+            class="ah-tab-pill {% if active_status == 'upcoming' %}active{% endif %}"
+            href="{% url 'tournaments:list' %}?{% if status_base_qs %}{{ status_base_qs }}&{% endif %}status=upcoming"
+        >
+            Upcoming <span class="ah-tab-count">{{ status_counts.upcoming }}</span>
+        </a>
+        <a
+            class="ah-tab-pill {% if active_status == 'ongoing' %}active{% endif %}"
+            href="{% url 'tournaments:list' %}?{% if status_base_qs %}{{ status_base_qs }}&{% endif %}status=ongoing"
+        >
+            Ongoing <span class="ah-tab-count">{{ status_counts.ongoing }}</span>
+        </a>
+        <a
+            class="ah-tab-pill {% if active_status == 'completed' %}active{% endif %}"
+            href="{% url 'tournaments:list' %}?{% if status_base_qs %}{{ status_base_qs }}&{% endif %}status=completed"
+        >
+            Completed <span class="ah-tab-count">{{ status_counts.completed }}</span>
+        </a>
+    </div>
+
+    <!-- Filter Bar (HTMX live filtering with full GET fallback) -->
+    <form
+        id="eventFilters"
+        method="get"
+        action="{% url 'tournaments:list' %}"
+        class="ah-filter-bar mb-4"
+        hx-get="{% url 'tournaments:list' %}"
+        hx-target="#tournament-results"
+        hx-swap="outerHTML"
+        hx-include="#eventFilters"
+        hx-trigger="input changed delay:300ms from:find input[name='q'], change from:find select[name='game']"
+        hx-push-url="true"
+    >
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6 col-lg-5">
+                <label class="form-label" for="eventSearch">Search Events</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input
+                        type="search"
+                        name="q"
+                        id="eventSearch"
+                        class="form-control"
+                        placeholder="Search by tournament, game, or organizer..."
+                        value="{{ search_query }}"
+                        aria-label="Search tournaments"
+                    >
+                </div>
+            </div>
+            <div class="col-12 col-md-4 col-lg-4">
+                <label class="form-label" for="eventGame">Game</label>
+                <select name="game" id="eventGame" class="form-select" aria-label="Filter by game">
+                    <option value="">All Games</option>
+                    {% for game in games %}
+                        <option value="{{ game.slug }}" {% if game.slug == active_game %}selected{% endif %}>
+                            {{ game.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <input type="hidden" name="status" value="{{ active_status }}">
+                <button type="submit" class="btn btn-primary w-100">
+                    Apply
+                </button>
+            </div>
+        </div>
+        {% if search_query or active_game or active_status %}
+            <div class="mt-3 pt-2 border-top d-flex align-items-center gap-2 small" style="border-color: var(--ah-border) !important;">
+                <span class="ah-text-muted">Active filters:</span>
+                {% if search_query %}<span class="ah-badge ah-badge-info">"{{ search_query }}"</span>{% endif %}
+                {% if active_game %}
+                    {% for game in games %}{% if game.slug == active_game %}<span class="ah-badge ah-badge-info">{{ game.name }}</span>{% endif %}{% endfor %}
+                {% endif %}
+                {% if active_status %}<span class="ah-badge ah-badge-info">{{ active_status|capfirst }}</span>{% endif %}
+                <a href="{% url 'tournaments:list' %}" class="ah-text-muted ms-1">
+                    <i class="bi bi-x-circle me-1"></i>Reset
+                </a>
+            </div>
+        {% endif %}
+    </form>
+
+    <!-- Results (HTMX-swappable) -->
+    {% include "tournaments/partials/tournament_list_results.html" %}
+</div>
+{% endblock %}

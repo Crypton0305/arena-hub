@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Apex Esports Circuit">
+  <rect width="96" height="96" rx="18" fill="#161f32"/>
+  <rect x="2" y="2" width="92" height="92" rx="16" fill="none" stroke="#33415c" stroke-width="2"/>
+  <polygon points="48,18 76,72 62,72 48,44 34,72 20,72" fill="#38bdf8"/>
+  <rect x="36" y="58" width="24" height="6" rx="2" fill="#f8fafc"/>
+</svg>

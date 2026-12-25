@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:detail' tournament.slug %}">{{ tournament.title }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'matches:match_list' tournament.slug %}">Matches</a></li>
+            <li class="breadcrumb-item active">Match {{ match.match_number }}</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">Match {{ match.match_number }} - {{ tournament.title }}</h1>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Match Information</h5>
+            <p><strong>Teams:</strong> {{ match.team_a.name }} vs {{ match.team_b.name }}</p>
+            <p><strong>Status:</strong> {{ match.get_status_display }}</p>
+            {% if match.group %}
+                <p><strong>Group:</strong> {{ match.group.name }}</p>
+            {% endif %}
+            {% if match.is_scheduled %}
+                <p><strong>Round:</strong> {{ match.get_round_type_display }} {{ match.round_number }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if can_edit %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Match Credentials</h5>
+                {% if match.credentials_visible %}
+                    {% if match.lobby_url %}
+                        <p><strong>Lobby URL:</strong> <code>{{ match.lobby_url }}</code></p>
+                    {% endif %}
+                    {% if match.lobby_password %}
+                        <p><strong>Lobby Password:</strong> <code>{{ match.lobby_password }}</code></p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">Credentials are not visible for this match yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if can_enter_result %}
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Enter Match Result</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Winning Team</label>
+                        <select name="team_id" class="form-select">
+                            <option value="{{ match.team_a.id }}">{{ match.team_a.name }}</option>
+                            <option value="{{ match.team_b.id }}">{{ match.team_b.name }}</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Placement</label>
+                        <select name="placement" class="form-select">
+                            {% for choice in PlacementChoices %}
+                                <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kills</label>
+                        <input type="number" name="kills" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Penalty Points</label>
+                        <input type="number" name="penalty_points" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bonus Points</label>
+                        <input type="number" name="bonus_points" class="form-control" value="0" min="0">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Result</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if existing_results %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Submitted Results</h5>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Team</th>
+                            <th>Placement</th>
+                            <th>Kills</th>
+                            <th>Total Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in existing_results %}
+                        <tr>
+                            <td>{{ result.team.name }}</td>
+                            <td>{{ result.get_placement_display }}</td>
+                            <td>{{ result.kills }}</td>
+                            <td>{{ result.computed_total_points }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

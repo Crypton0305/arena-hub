@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% comment %}Team create/edit form.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="ah-panel p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">{% if is_create %}Create Team{% else %}Edit {{ form.instance.name }}{% endif %}</h1>
+                <p class="small ah-text-secondary mb-4">
+                    {% if is_create %}You will be the captain. Rosters must meet the game's minimum size before entering tournaments.{% else %}A team's game cannot be changed after creation.{% endif %}
+                </p>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                        <div>{{ form.non_field_errors|striptags }}</div>
+                    </div>
+                {% endif %}
+
+                <form method="post" action="" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% if form.instance.pk %}{% include "includes/form_fields_all.html" with form=form %}{% else %}
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label" for="id_name">Team Name</label>
+                            <input type="text" name="name" id="id_name" class="form-control{% if form.name.errors %} is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" required>
+                            {% for e in form.name.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" for="id_tag">Team Tag</label>
+                            <input type="text" name="tag" id="id_tag" class="form-control{% if form.tag.errors %} is-invalid{% endif %}" maxlength="5" value="{{ form.tag.value|default:'' }}" required>
+                            {% for e in form.tag.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label" for="id_game">Game</label>
+                            <select name="game" id="id_game" class="form-select{% if form.game.errors %} is-invalid{% endif %}">
+                                {% for value, label in form.game.field.choices %}
+                                    <option value="{{ value }}" {% if form.game.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            {% for e in form.game.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" for="id_max_players">Roster Size</label>
+                            <input type="number" name="max_players" id="id_max_players" class="form-control{% if form.max_players.errors %} is-invalid{% endif %}" min="1" max="10" value="{{ form.max_players.value|default:'5' }}">
+                            {% for e in form.max_players.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label" for="id_organization">Organization (optional)</label>
+                            <select name="organization" id="id_organization" class="form-select{% if form.organization.errors %} is-invalid{% endif %}" {% if form.organization.field.disabled %}disabled{% endif %}>
+                                <option value="">Independent team</option>
+                                {% for org in form.organization.field.queryset %}
+                                    <option value="{{ org.pk }}" {% if form.organization.value|stringformat:"s" == org.pk|stringformat:"s" %}selected{% endif %}>{{ org.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if form.organization.field.disabled %}<div class="form-text">Join an organization's staff to list teams under it.</div>{% endif %}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" for="id_region">Region</label>
+                            <input type="text" name="region" id="id_region" class="form-control" value="{{ form.region.value|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.logo %}
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" name="is_recruiting" id="id_is_recruiting" class="form-check-input" {% if form.is_recruiting.value %}checked{% endif %}>
+                                <label class="form-check-label small" for="id_is_recruiting">We are recruiting players</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="id_description">Description</label>
+                            <textarea name="description" id="id_description" rows="4" class="form-control">{{ form.description.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>{% if is_create %}Create Team{% else %}Save Changes{% endif %}</button>
+                        <a href="{% if is_create %}{% url 'teams:my' %}{% else %}{% url 'teams:edit' form.instance.slug %}{% endif %}" class="btn btn-ah-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

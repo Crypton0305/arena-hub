@@ -1,0 +1,18 @@
+{% comment %}
+Reusable Empty State component.
+Usage: {% include "components/empty_state.html" with icon="bi-search" title="No tournaments found" message="Try adjusting your filters." cta_url="/tournaments/" cta_label="Reset Filters" %}
+{% endcomment %}
+<div class="ah-empty-state">
+    <div class="ah-empty-state-icon mb-3">
+        <i class="bi {{ icon|default:'bi-inbox' }}"></i>
+    </div>
+    <h3 class="h5 fw-semibold mb-2">{{ title|default:"Nothing to show yet" }}</h3>
+    <p class="ah-text-secondary small mx-auto mb-4" style="max-width: 28rem;">
+        {{ message|default:"Try adjusting your search criteria or check back soon for new listings." }}
+    </p>
+    {% if cta_url and cta_label %}
+        <a href="{{ cta_url }}" class="btn btn-ah-secondary btn-sm">
+            {{ cta_label }}
+        </a>
+    {% endif %}
+</div>

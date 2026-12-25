@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-label="Valorant Tournament Banner">
+  <rect width="1200" height="480" fill="#101521"/>
+  <g stroke="#1d273b" stroke-width="1">
+    <path d="M0 96H1200M0 192H1200M0 288H1200M0 384H1200M200 0V480M400 0V480M600 0V480M800 0V480M1000 0V480"/>
+  </g>
+  <polygon points="840,0 1200,0 1200,480 700,480" fill="#ef4444" fill-opacity="0.08"/>
+  <circle cx="940" cy="240" r="150" fill="none" stroke="#ef4444" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="940" cy="240" r="92" fill="none" stroke="#f87171" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="14 10"/>
+  <path d="M940 50V125M940 355V430M750 240H825M1055 240H1130" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="940,218 962,240 940,262 918,240" fill="#ef4444"/>
+  <rect x="40" y="40" width="140" height="4" rx="2" fill="#ef4444"/>
+</svg>

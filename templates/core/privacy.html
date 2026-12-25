@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% comment %}
+Public Privacy Policy page.
+{% endcomment %}
+
+{% block content %}
+<section class="ah-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Privacy Policy</li>
+                    </ol>
+                </nav>
+                <h1 class="ah-hero-title" style="font-size: clamp(1.9rem, 3.4vw, 2.6rem);">
+                    Privacy Policy
+                </h1>
+                <p class="ah-hero-lead ah-text-muted">
+                    Last updated: December 2026
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ah-section-sm">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="ah-panel p-3 position-sticky" style="top: calc(var(--ah-navbar-height) + 1.5rem);">
+                    <h2 class="ah-footer-heading">Contents</h2>
+                    <nav>
+                        <a class="ah-toc-link" href="#overview">1. Overview</a>
+                        <a class="ah-toc-link" href="#information-we-collect">2. Information We Collect</a>
+                        <a class="ah-toc-link" href="#how-we-use">3. How We Use Information</a>
+                        <a class="ah-toc-link" href="#cookies">4. Cookies</a>
+                        <a class="ah-toc-link" href="#data-sharing">5. Data Sharing</a>
+                        <a class="ah-toc-link" href="#data-retention">6. Data Retention</a>
+                        <a class="ah-toc-link" href="#your-rights">7. Your Rights</a>
+                        <a class="ah-toc-link" href="#children">8. Minors</a>
+                        <a class="ah-toc-link" href="#changes">9. Changes</a>
+                        <a class="ah-toc-link" href="#contact-privacy">10. Contact</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="ah-panel p-4 p-md-5 ah-prose">
+                    <h2 id="overview">1. Overview</h2>
+                    <p>
+                        This Privacy Policy explains how ArenaHub ("<strong>we</strong>",
+                        "<strong>us</strong>") collects, uses, and protects information when you
+                        use our esports tournament platform, browse public event pages, or
+                        register for tournaments.
+                    </p>
+
+                    <h2 id="information-we-collect">2. Information We Collect</h2>
+                    <p><strong>Account information.</strong> When you create an account we collect your username, email address, selected role (player or organizer), and password (stored only as a secure hash).</p>
+                    <p><strong>Profile information.</strong> Optional display name, avatar, and short bio you choose to add to your public profile.</p>
+                    <p><strong>Tournament information.</strong> Team registrations, roster details, match results, and communication related to events you join or organize.</p>
+                    <p><strong>Contact inquiries.</strong> When you contact support, we process the name, email, and message content you provide.</p>
+
+                    <h2 id="how-we-use">3. How We Use Information</h2>
+                    <p>We use collected information to operate the platform: creating and securing accounts, managing tournament registrations, publishing results and standings, responding to support inquiries, and preventing abuse such as duplicate registrations or cheating.</p>
+
+                    <h2 id="cookies">4. Cookies</h2>
+                    <p>We use strictly necessary cookies for session management, authentication, and CSRF protection. These cookies are required for core functionality such as signing in and submitting forms. We do not use advertising or third-party tracking cookies.</p>
+
+                    <h2 id="data-sharing">5. Data Sharing</h2>
+                    <p>We do not sell personal data. Information is shared only with tournament organizers you register with (roster and contact essentials), infrastructure providers required to run the service (hosting, database, media storage), and where disclosure is required by law.</p>
+
+                    <h2 id="data-retention">6. Data Retention</h2>
+                    <p>Account and registration data are retained while your account is active. Completed tournament records may be retained for historical results and standings. Support inquiries are retained for up to 24 months.</p>
+
+                    <h2 id="your-rights">7. Your Rights</h2>
+                    <p>You may request access to, correction of, or deletion of your personal data, and you may close your account at any time. Requests can be sent through the <a href="{% url 'core:contact' %}">contact form</a>; we respond within 30 days.</p>
+
+                    <h2 id="children">8. Minors</h2>
+                    <p>ArenaHub is intended for users aged 13 and above. Accounts belonging to users under the minimum age requirement of their jurisdiction may be removed upon discovery or request from a parent or guardian.</p>
+
+                    <h2 id="changes">9. Changes to This Policy</h2>
+                    <p>Material changes to this policy will be announced on the platform homepage before they take effect. Continued use of ArenaHub after changes are published constitutes acceptance of the updated policy.</p>
+
+                    <h2 id="contact-privacy">10. Contact</h2>
+                    <p>
+                        Privacy questions can be directed to our support team via the
+                        <a href="{% url 'core:contact' %}">contact form</a> using the
+                        "General Inquiry" category.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

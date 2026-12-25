@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block main_class %}py-5{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+            <div class="ah-panel p-4 p-md-5">
+                {% block auth_header %}
+                <div class="text-center mb-4">
+                    <h1 class="h4 fw-bold mb-1">{% block auth_title %}ArenaHub{% endblock %}</h1>
+                    <p class="ah-text-secondary small mb-0">{% block auth_subtitle %}Multi-game esports tournament platform{% endblock %}</p>
+                </div>
+                {% endblock %}
+
+                {% block auth_content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

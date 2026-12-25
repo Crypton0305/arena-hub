@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% comment %}Organizer application review queue (platform admins only).{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'accounts:admin_panel' %}">Admin Panel</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Applications</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-0">Organizer Applications</h1>
+        </div>
+        <a href="{% url 'accounts:admin_panel' %}" class="btn btn-ah-secondary btn-sm">Back to Panel</a>
+    </div>
+
+    <h2 class="h6 fw-bold mb-3"><i class="bi bi-hourglass-split text-warning me-2"></i>Pending Review</h2>
+    {% if pending_applications %}
+        <div class="d-flex flex-column gap-3 mb-5">
+            {% for application in pending_applications %}
+                <div class="ah-panel p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div class="min-w-0">
+                            <h3 class="h5 fw-bold mb-1">{{ application.organization_name }}</h3>
+                            <div class="small ah-text-muted">
+                                by <a href="{% url 'accounts:admin_user_detail' application.user.pk %}">@{{ application.user.username }}</a>
+                                &middot; submitted {{ application.created_at|date:"M d, Y H:i" }}
+                                &middot; {{ application.region|default:"No region" }}
+                                {% if application.website %} &middot; <span class="font-mono">{{ application.website }}</span>{% endif %}
+                                {% if application.discord_handle %} &middot; Discord: <span class="font-mono">{{ application.discord_handle }}</span>{% endif %}
+                            </div>
+                        </div>
+                        {% include "components/status_badge.html" with status="pending" label="Under Review" %}
+                    </div>
+
+                    <p class="small ah-text-secondary mb-3" style="white-space: pre-line;">{{ application.description }}</p>
+
+                    <form method="post" action="{% url 'accounts:admin_applications' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="application_id" value="{{ application.pk }}">
+                        <div class="mb-3">
+                            <label class="form-label" for="review-notes-{{ application.pk }}">Review Notes (optional)</label>
+                            <textarea name="review_notes" id="review-notes-{{ application.pk }}" rows="2" class="form-control" maxlength="500" placeholder="Internal notes visible to admins and the applicant..."></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">
+                                <i class="bi bi-check-lg me-1"></i>Approve &amp; Create Organization
+                            </button>
+                            <button type="submit" name="action" value="reject" class="btn btn-ah-secondary btn-sm text-danger">
+                                <i class="bi bi-x-lg me-1"></i>Reject
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% include "components/empty_state.html" with icon="bi-inbox" title="No pending applications" message="New organizer applications will appear here for review." cta_url="/accounts/admin-panel/" cta_label="Back to Admin Panel" %}
+    {% endif %}
+
+    <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>Recently Decided</h2>
+    {% if decided_applications %}
+        <div class="ah-panel p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table ah-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Organization</th>
+                            <th scope="col">Applicant</th>
+                            <th scope="col">Decision</th>
+                            <th scope="col">Reviewed By</th>
+                            <th scope="col">Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for application in decided_applications %}
+                            <tr>
+                                <td class="fw-semibold">{{ application.organization_name }}</td>
+                                <td class="font-mono">@{{ application.user.username }}</td>
+                                <td>{% include "components/status_badge.html" with status=application.status %}</td>
+                                <td>{% if application.reviewed_by %}<span class="font-mono">@{{ application.reviewed_by.username }}</span>{% else %}<span class="ah-text-muted">—</span>{% endif %}</td>
+                                <td class="ah-text-secondary" style="max-width: 18rem; font-size: 0.8rem;">{{ application.review_notes|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <p class="small ah-text-secondary">No decisions recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

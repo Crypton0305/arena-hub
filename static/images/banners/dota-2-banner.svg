@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-label="Dota 2 Tournament Banner">
+  <rect width="1200" height="480" fill="#11131d"/>
+  <path d="M720 480L1080 0H1200V180L900 480Z" fill="#dc2626" fill-opacity="0.09"/>
+  <path d="M580 480L940 0H1040L680 480Z" fill="#f59e0b" fill-opacity="0.05"/>
+  <rect x="860" y="110" width="190" height="260" rx="8" fill="#181b28" stroke="#ef4444" stroke-opacity="0.55" stroke-width="2.5"/>
+  <rect x="894" y="144" width="122" height="192" fill="none" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="1.5"/>
+  <path d="M906 266L1002 154V284H906Z" fill="#ef4444" fill-opacity="0.88"/>
+  <circle cx="928" cy="176" r="13" fill="#f59e0b"/>
+  <rect x="40" y="40" width="140" height="4" rx="2" fill="#ef4444"/>
+</svg>

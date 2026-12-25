@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Dota 2">
+  <rect width="640" height="360" fill="#12141e"/>
+  <path d="M0 300L300 0H420L120 360H0Z" fill="#dc2626" fill-opacity="0.09"/>
+  <path d="M220 360L520 0H640V120L380 360Z" fill="#f59e0b" fill-opacity="0.06"/>
+  <rect x="394" y="96" width="152" height="168" rx="6" fill="#191c29" stroke="#ef4444" stroke-opacity="0.65" stroke-width="2.5"/>
+  <rect x="422" y="124" width="96" height="112" fill="none" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M430 202L506 138V218H430Z" fill="#ef4444" fill-opacity="0.85"/>
+  <circle cx="446" cy="146" r="10" fill="#f59e0b"/>
+</svg>

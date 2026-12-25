@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="League of Legends">
+  <rect width="640" height="360" fill="#0f1524"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 180H640M320 0V360"/>
+  </g>
+  <polygon points="470,74 558,125 558,235 470,286 382,235 382,125" fill="#162033" stroke="#eab308" stroke-opacity="0.55" stroke-width="2"/>
+  <polygon points="470,110 526,142 526,218 470,250 414,218 414,142" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M470 132L490 218H450Z" fill="#eab308"/>
+  <path d="M436 190H504" stroke="#f8fafc" stroke-width="3" stroke-opacity="0.85"/>
+</svg>

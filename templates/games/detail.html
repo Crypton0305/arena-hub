@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% comment %}
+Game detail page: game info panel + game-specific tournament listings with status pills.
+{% endcomment %}
+
+{% block content %}
+<section class="ah-detail-banner">
+    <img src="{{ game.banner_url }}" alt="" class="ah-detail-banner-bg" aria-hidden="true">
+    <div class="ah-detail-banner-scrim" aria-hidden="true"></div>
+
+    <div class="container ah-detail-banner-content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'games:list' %}">Games</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ game.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center gap-2 small ah-text-secondary mb-2">
+                    <i class="bi bi-controller text-info"></i>
+                    <span>{{ game.developer }} &middot; {{ game.genre }}</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">{{ game.name }}</h1>
+                <p class="ah-text-secondary mb-0" style="max-width: 36rem;">
+                    {{ game.description }}
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="row g-2">
+                    <div class="col-4">
+                        <div class="ah-panel-subtle p-3 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Team Size</div>
+                            <div class="fw-bold font-mono mt-1">{{ game.team_size }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="ah-panel-subtle p-3 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Platform</div>
+                            <div class="fw-semibold mt-1 small">{{ game.platform }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="ah-panel-subtle p-3 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Teams</div>
+                            <div class="fw-bold font-mono mt-1">{{ registered_teams }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ah-section-sm">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="ah-status-tabs mb-4">
+                    <a class="ah-tab-pill {% if not active_status %}active{% endif %}" href="{% url 'games:detail' game.slug %}">
+                        All <span class="ah-tab-count">{{ status_counts.all }}</span>
+                    </a>
+                    <a class="ah-tab-pill {% if active_status == 'upcoming' %}active{% endif %}" href="{% url 'games:detail' game.slug %}?status=upcoming">
+                        Upcoming <span class="ah-tab-count">{{ status_counts.upcoming }}</span>
+                    </a>
+                    <a class="ah-tab-pill {% if active_status == 'ongoing' %}active{% endif %}" href="{% url 'games:detail' game.slug %}?status=ongoing">
+                        Ongoing <span class="ah-tab-count">{{ status_counts.ongoing }}</span>
+                    </a>
+                    <a class="ah-tab-pill {% if active_status == 'completed' %}active{% endif %}" href="{% url 'games:detail' game.slug %}?status=completed">
+                        Completed <span class="ah-tab-count">{{ status_counts.completed }}</span>
+                    </a>
+                </div>
+
+                {% if tournaments %}
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        {% for tournament in tournaments %}
+                            <div class="col">
+                                {% include "components/tournament_card.html" with tournament=tournament %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% url 'games:detail' game.slug as game_url %}
+                    {% include "components/empty_state.html" with icon="bi-controller" title="No tournaments found" message="There are currently no events matching this status filter for this game. Check back soon for new listings." cta_url=game_url cta_label="View All" %}
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="ah-panel p-4 mb-4">
+                    <h2 class="h6 fw-bold mb-3">Game Information</h2>
+                    <dl class="row row-cols-1 g-3 small mb-0">
+                        <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                            <dt class="ah-text-muted fw-normal">Developer</dt>
+                            <dd class="mb-0 fw-semibold">{{ game.developer }}</dd>
+                        </div>
+                        <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                            <dt class="ah-text-muted fw-normal">Genre</dt>
+                            <dd class="mb-0 fw-semibold">{{ game.genre }}</dd>
+                        </div>
+                        <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                            <dt class="ah-text-muted fw-normal">Platform</dt>
+                            <dd class="mb-0 fw-semibold">{{ game.platform }}</dd>
+                        </div>
+                        <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                            <dt class="ah-text-muted fw-normal">Team Size</dt>
+                            <dd class="mb-0 fw-semibold font-mono">{{ game.team_size }}</dd>
+                        </div>
+                        <div class="col d-flex justify-content-between">
+                            <dt class="ah-text-muted fw-normal">Active Events</dt>
+                            <dd class="mb-0 fw-semibold font-mono text-info">{{ game.active_tournaments_count }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="ah-panel p-4 mb-4">
+                    <h2 class="h6 fw-bold mb-3">Supported Formats</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for format_name in game.formats %}
+                            <span class="ah-badge ah-badge-info">{{ format_name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="ah-cta-panel">
+                    <h2 class="h6 fw-bold mb-2">Want to host {{ game.name }} events?</h2>
+                    <p class="small ah-text-secondary mb-3">
+                        Verified organizers can publish {{ game.name }} tournaments with structured
+                        brackets and admin tooling.
+                    </p>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm w-100">
+                        Become an Organizer
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

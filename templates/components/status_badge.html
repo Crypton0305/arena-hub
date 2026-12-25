@@ -1,0 +1,41 @@
+{% comment %}
+Reusable Status Badge component.
+Usage: {% include "components/status_badge.html" with status=tournament.status label="Optional Override" %}
+{% endcomment %}
+{% if status == 'ongoing' %}
+    <span class="ah-badge ah-badge-ongoing">
+        <span class="ah-badge-dot"></span>{{ label|default:"Ongoing" }}
+    </span>
+{% elif status == 'upcoming' %}
+    <span class="ah-badge ah-badge-upcoming">
+        <span class="ah-badge-dot"></span>{{ label|default:"Upcoming" }}
+    </span>
+{% elif status == 'completed' %}
+    <span class="ah-badge ah-badge-completed">
+        {{ label|default:"Completed" }}
+    </span>
+{% elif status == 'open' %}
+    <span class="ah-badge ah-badge-open">
+        <span class="ah-badge-dot"></span>{{ label|default:"Registration Open" }}
+    </span>
+{% elif status == 'closing_soon' %}
+    <span class="ah-badge ah-badge-closing_soon">
+        <span class="ah-badge-dot"></span>{{ label|default:"Closing Soon" }}
+    </span>
+{% elif status == 'closed' %}
+    <span class="ah-badge ah-badge-closed">
+        {{ label|default:"Closed" }}
+    </span>
+{% elif status == 'verified' %}
+    <span class="ah-badge ah-badge-verified">
+        <i class="bi bi-patch-check-fill"></i>{{ label|default:"Verified" }}
+    </span>
+{% elif status == 'featured' %}
+    <span class="ah-badge ah-badge-featured">
+        <i class="bi bi-star-fill"></i>{{ label|default:"Featured" }}
+    </span>
+{% else %}
+    <span class="ah-badge ah-badge-info">
+        {{ label|default:status|capfirst }}
+    </span>
+{% endif %}

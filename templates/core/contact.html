@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% comment %}
+Public Contact page: support channels + validated inquiry form.
+{% endcomment %}
+
+{% block content %}
+<section class="ah-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Contact</li>
+                    </ol>
+                </nav>
+                <h1 class="ah-hero-title" style="font-size: clamp(1.9rem, 3.4vw, 2.6rem);">
+                    Contact &amp; Support
+                </h1>
+                <p class="ah-hero-lead">
+                    Questions about an event, registration, or running tournaments on ArenaHub?
+                    Send us a message and the right team will follow up.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ah-section-sm">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="ah-panel p-4 p-md-5">
+                    <h2 class="h5 fw-bold mb-1">Send a Message</h2>
+                    <p class="small ah-text-secondary mb-4">
+                        All fields are required. We reply within one business day.
+                    </p>
+
+                    <form method="post" action="{% url 'core:contact' %}" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {% include "components/form_field.html" with field=form.name placeholder="Your full name" %}
+                            </div>
+                            <div class="col-md-6">
+                                {% include "components/form_field.html" with field=form.email placeholder="you@example.com" %}
+                            </div>
+                            <div class="col-md-6">
+                                {% include "components/form_field.html" with field=form.category %}
+                            </div>
+                            <div class="col-md-6">
+                                {% include "components/form_field.html" with field=form.subject placeholder="What is this about?" %}
+                            </div>
+                            <div class="col-12">
+                                {% include "components/form_field.html" with field=form.message placeholder="Describe your question or issue in detail..." %}
+                                <div class="d-flex justify-content-between">
+                                    <span id="messageCounter" class="form-text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4 mt-2">
+                            <i class="bi bi-send me-2"></i>Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="ah-panel p-4 mb-4">
+                    <h2 class="h6 fw-bold mb-3">Support Channels</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-envelope text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>General Support</strong>
+                                <div class="ah-text-secondary">support@arenahub.gg</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-trophy text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Tournament Disputes</strong>
+                                <div class="ah-text-secondary">Include the event link and match details in your message.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-building-gear text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Organizer Onboarding</strong>
+                                <div class="ah-text-secondary">Tell us about your organization and the events you plan to run.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-clock text-info fs-5 flex-shrink-0"></i>
+                            <div>
+                                <strong>Response Time</strong>
+                                <div class="ah-text-secondary">Within one business day, Monday to Friday.</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="ah-panel p-4">
+                    <h2 class="h6 fw-bold mb-3">Quick Answers</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ah-text-secondary">
+                        <li>
+                            <a href="{% url 'core:terms' %}"><i class="bi bi-file-text me-2"></i>Terms &amp; Conditions</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'core:privacy' %}"><i class="bi bi-shield-lock me-2"></i>Privacy Policy</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'core:about' %}"><i class="bi bi-info-circle me-2"></i>About ArenaHub</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var messageField = document.getElementById("id_message");
+        var counter = document.getElementById("messageCounter");
+        if (messageField && counter) {
+            var update = function () {
+                var length = messageField.value.length;
+                counter.textContent = length + " / 2000 characters" + (length < 20 ? " (minimum 20)" : "");
+            };
+            messageField.addEventListener("input", update);
+            update();
+        }
+    })();
+</script>
+{% endblock %}

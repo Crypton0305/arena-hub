@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            {% if tournament %}
+                <li class="breadcrumb-item"><a href="{% url 'tournaments:detail' tournament.slug %}">{{ tournament.title }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{% if notification %}Edit{% else %}Create{% endif %} Announcement</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">{% if notification %}Edit{% else %}Create{% endif %} Announcement</h1>
+
+    <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="tournament_slug" value="{{ tournament.slug }}">
+        
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" required 
+                   value="{{ notification.title|default:'' }}">
+            <div class="invalid-feedback">Please enter a title.</div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea name="message" class="form-control" rows="4" required>{{ notification.message|default:'' }}</textarea>
+            <div class="invalid-feedback">Please enter a message.</div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Link (optional)</label>
+            <input type="url" name="link" class="form-control" placeholder="https://example.com"
+                   value="{{ notification.link|default:'' }}">
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Save Announcement</button>
+        <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="btn btn-link ms-2">Cancel</a>
+    </form>
+</div>
+{% endblock %}

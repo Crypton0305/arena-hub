@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% comment %}Add an existing user to an organization.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="ah-panel p-4 p-md-5">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:organizer_dashboard' %}">Organizer</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:organization_manage' organization.slug %}">{{ organization.name }}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Add Member</li>
+                    </ol>
+                </nav>
+                <h1 class="h4 fw-bold mb-1">Add Member</h1>
+                <p class="small ah-text-secondary mb-4">
+                    Add a registered ArenaHub user to <strong>{{ organization.name }}</strong>.
+                    {% if is_owner %}As owner, you can assign manager or member roles.{% else %}Managers can add member-role participants.{% endif %}
+                </p>
+
+                <form method="post" action="{% url 'accounts:member_add' organization.slug %}" novalidate>
+                    {% csrf_token %}
+                    {% include "components/form_field.html" with field=form.username placeholder="ArenaHub username" %}
+                    {% include "components/form_field.html" with field=form.role %}
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-person-plus me-1"></i>Add to Organization
+                        </button>
+                        <a href="{% url 'accounts:organization_manage' organization.slug %}" class="btn btn-ah-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

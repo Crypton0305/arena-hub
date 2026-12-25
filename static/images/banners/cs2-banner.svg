@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-label="Counter-Strike 2 Tournament Banner">
+  <rect width="1200" height="480" fill="#0f1520"/>
+  <g stroke="#1d273b" stroke-width="1">
+    <path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M150 0V480M300 0V480M450 0V480M600 0V480M750 0V480M900 0V480M1050 0V480"/>
+  </g>
+  <polygon points="860,0 1200,0 1200,480 720,480" fill="#f59e0b" fill-opacity="0.07"/>
+  <rect x="815" y="95" width="260" height="290" rx="10" fill="#151e2e" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="945" cy="240" r="88" fill="none" stroke="#f59e0b" stroke-opacity="0.7" stroke-width="2"/>
+  <circle cx="945" cy="240" r="46" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M945 240L1105 150" stroke="#fbbf24" stroke-width="2.5"/>
+  <circle cx="945" cy="240" r="7" fill="#f59e0b"/>
+  <rect x="40" y="40" width="140" height="4" rx="2" fill="#f59e0b"/>
+</svg>

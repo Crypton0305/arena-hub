@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<!-- ============================== Hero ============================== -->
+<section class="ah-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="ah-eyebrow mb-3">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    Multi-Game Esports Platform
+                </span>
+                <h1 class="ah-hero-title">
+                    Compete in structured esports tournaments
+                </h1>
+                <p class="ah-hero-lead mb-4">
+                    ArenaHub connects players, teams, and verified organizers across multiple
+                    competitive titles — with transparent brackets, clear rules, and real
+                    prize pools.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-5">
+                    <a href="{% url 'tournaments:list' %}" class="btn btn-primary px-4">
+                        <i class="bi bi-trophy me-2"></i>Browse Events
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-ah-secondary px-4">
+                        Create Account
+                    </a>
+                </div>
+
+                <div class="row row-cols-2 row-cols-md-4 g-4">
+                    <div class="col">
+                        <div class="ah-hero-stat">
+                            <div class="ah-hero-stat-value font-mono">{{ platform_stats.active_events }}</div>
+                            <div class="ah-hero-stat-label">Active Events</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="ah-hero-stat">
+                            <div class="ah-hero-stat-value font-mono">{{ platform_stats.combined_prize_pool }}</div>
+                            <div class="ah-hero-stat-label">Combined Prizes</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="ah-hero-stat">
+                            <div class="ah-hero-stat-value font-mono">{{ platform_stats.registered_teams }}+</div>
+                            <div class="ah-hero-stat-label">Registered Teams</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="ah-hero-stat">
+                            <div class="ah-hero-stat-value font-mono">{{ platform_stats.supported_games }}</div>
+                            <div class="ah-hero-stat-label">Supported Games</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                {% if hero_tournament %}
+                    <div class="ah-spotlight-card">
+                        <a href="{% url 'tournaments:detail' hero_tournament.slug %}" class="ah-spotlight-media text-decoration-none">
+                            <img src="{{ hero_tournament.banner_url }}" alt="{{ hero_tournament.title }} banner">
+                            <div class="ah-media-overlay-top">
+                                <span class="ah-media-chip">
+                                    <i class="bi bi-controller text-info"></i>
+                                    <span>{{ hero_tournament.game_name }}</span>
+                                </span>
+                                {% include "components/status_badge.html" with status=hero_tournament.status %}
+                            </div>
+                        </a>
+                        <div class="ah-card-body">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2 small">
+                                <span class="ah-text-secondary d-inline-flex align-items-center gap-2">
+                                    <img src="{{ hero_tournament.organizer_logo_url }}" alt="{{ hero_tournament.organizer_name }}" class="ah-org-emblem-sm">
+                                    {{ hero_tournament.organizer_name }}
+                                </span>
+                                <span class="ah-prize-value">{{ hero_tournament.prize_pool }}</span>
+                            </div>
+                            <h2 class="h5 fw-bold mb-2">
+                                <a href="{% url 'tournaments:detail' hero_tournament.slug %}" class="text-light">
+                                    {{ hero_tournament.title }}
+                                </a>
+                            </h2>
+                            <div class="d-flex flex-wrap gap-3 small ah-text-muted">
+                                <span><i class="bi bi-calendar3 me-1"></i>{{ hero_tournament.start_date }}</span>
+                                <span><i class="bi bi-people me-1"></i>{{ hero_tournament.registered_teams }}/{{ hero_tournament.max_teams }} teams</span>
+                                <span><i class="bi bi-diagram-3 me-1"></i>{{ hero_tournament.format }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================= Platform Intro ========================= -->
+<section class="ah-section-sm ah-section-border">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="ah-step-number mb-0"><i class="bi bi-diagram-3"></i></div>
+                    <div>
+                        <h2 class="h6 fw-bold mb-1">Structured Brackets</h2>
+                        <p class="small ah-text-secondary mb-0">
+                            Single elimination, double elimination, Swiss, and round-robin formats
+                            with automatic standings.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="ah-step-number mb-0"><i class="bi bi-patch-check"></i></div>
+                    <div>
+                        <h2 class="h6 fw-bold mb-1">Verified Organizers</h2>
+                        <p class="small ah-text-secondary mb-0">
+                            Every event is published by a vetted organization with published
+                            rulesets and accountable admins.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="ah-step-number mb-0"><i class="bi bi-clipboard-data"></i></div>
+                    <div>
+                        <h2 class="h6 fw-bold mb-1">Transparent Results</h2>
+                        <p class="small ah-text-secondary mb-0">
+                            Match results, standings, and prize distributions are published for
+                            every completed event.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====================== Featured Tournaments ====================== -->
+<section class="ah-section">
+    <div class="container">
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1">
+                    <i class="bi bi-star-fill"></i>Featured Events
+                </span>
+                <h2 class="ah-section-title">Flagship tournaments</h2>
+                <p class="ah-section-subtitle">
+                    Hand-picked championship events with the largest prize pools on the platform.
+                </p>
+            </div>
+            <a href="{% url 'tournaments:list' %}" class="btn btn-ah-secondary btn-sm">
+                View All Events <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for tournament in featured_tournaments %}
+                <div class="col">
+                    {% include "components/tournament_card.html" with tournament=tournament %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ======================== Upcoming Events ========================= -->
+<section class="ah-section ah-section-border">
+    <div class="container">
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1">
+                    <i class="bi bi-calendar3"></i>Upcoming
+                </span>
+                <h2 class="ah-section-title">Registration open now</h2>
+                <p class="ah-section-subtitle">
+                    Lock in your roster for the next wave of competitive events across every title.
+                </p>
+            </div>
+            <a href="{% url 'tournaments:list' %}?status=upcoming" class="btn btn-ah-secondary btn-sm">
+                All Upcoming <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for tournament in upcoming_tournaments %}
+                <div class="col">
+                    {% include "components/tournament_card.html" with tournament=tournament %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ======================= Supported Games ========================= -->
+<section class="ah-section ah-section-border">
+    <div class="container">
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1">
+                    <i class="bi bi-controller"></i>Games
+                </span>
+                <h2 class="ah-section-title">Supported competitive titles</h2>
+                <p class="ah-section-subtitle">
+                    From tactical FPS to MOBAs and cross-platform sports arenas — pick your battlefield.
+                </p>
+            </div>
+            <a href="{% url 'games:list' %}" class="btn btn-ah-secondary btn-sm">
+                All Games <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for game in games %}
+                <div class="col">
+                    {% include "components/game_card.html" with game=game %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========================= How It Works ========================== -->
+<section class="ah-section ah-section-border">
+    <div class="container">
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1">
+                    <i class="bi bi-signpost-split"></i>How It Works
+                </span>
+                <h2 class="ah-section-title">From sign-up to prize pool</h2>
+                <p class="ah-section-subtitle">
+                    Four steps stand between you and your next competitive match.
+                </p>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number">01</div>
+                        <h3 class="h6 fw-bold mb-2">Create your account</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Register as a player to compete or as an organizer to host events.
+                            Email verification keeps rosters authentic.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number">02</div>
+                        <h3 class="h6 fw-bold mb-2">Browse &amp; register</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Filter events by game, status, and region. Check entry requirements,
+                            formats, and deadlines before committing your squad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number">03</div>
+                        <h3 class="h6 fw-bold mb-2">Compete in brackets</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Check in on match day, join your scheduled lobbies, and play through
+                            structured rounds with admin support.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="ah-card ah-card-hover h-100">
+                    <div class="ah-card-body">
+                        <div class="ah-step-number">04</div>
+                        <h3 class="h6 fw-bold mb-2">Track results &amp; prizes</h3>
+                        <p class="small ah-text-secondary mb-0">
+                            Follow live standings, verified results, and published prize
+                            distributions after every event concludes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== Featured Organizations ====================== -->
+<section class="ah-section ah-section-border">
+    <div class="container">
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1">
+                    <i class="bi bi-building"></i>Organizations
+                </span>
+                <h2 class="ah-section-title">Verified tournament organizers</h2>
+                <p class="ah-section-subtitle">
+                    Established esports organizations running consistent, well-administered events.
+                </p>
+            </div>
+            <a href="{% url 'organizations:list' %}" class="btn btn-ah-secondary btn-sm">
+                Full Directory <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for org in featured_organizations %}
+                <div class="col">
+                    {% include "components/organization_card.html" with org=org %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============================ CTAs ================================ -->
+<section class="ah-section ah-section-border">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="ah-cta-panel h-100 d-flex flex-column">
+                    <span class="ah-eyebrow mb-2"><i class="bi bi-crosshair"></i>For Players</span>
+                    <h2 class="h4 fw-bold mb-2">Find your next competitive challenge</h2>
+                    <p class="small ah-text-secondary mb-4">
+                        Free-entry cups, ladder events, and championship splits across six titles.
+                        Bring your duo, trio, or full five-stack.
+                    </p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a href="{% url 'tournaments:list' %}" class="btn btn-primary btn-sm px-3">Browse Events</a>
+                        <a href="{% url 'games:list' %}" class="btn btn-ah-ghost btn-sm px-3">Explore Games</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="ah-cta-panel h-100 d-flex flex-column">
+                    <span class="ah-eyebrow mb-2"><i class="bi bi-building-gear"></i>For Organizers</span>
+                    <h2 class="h4 fw-bold mb-2">Run your next tournament on ArenaHub</h2>
+                    <p class="small ah-text-secondary mb-4">
+                        Publish events, manage registrations, and deliver verified results with a
+                        platform built for competitive operations.
+                    </p>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm px-3">Create Organizer Account</a>
+                        <a href="{% url 'core:contact' %}" class="btn btn-ah-ghost btn-sm px-3">Talk to Us</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

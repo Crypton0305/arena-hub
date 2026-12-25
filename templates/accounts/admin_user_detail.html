@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% comment %}User detail with suspension controls (platform admins only).{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:admin_panel' %}">Admin Panel</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'accounts:admin_users' %}">Users</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ target_user.username }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            {% if target_user.avatar %}
+                <img src="{{ target_user.avatar.url }}" alt="{{ target_user }}" class="ah-org-emblem-lg rounded-circle object-fit-cover">
+            {% else %}
+                <span class="ah-brand-mark" style="width: 3rem; height: 3rem; font-size: 1.3rem;">U</span>
+            {% endif %}
+            <div>
+                <h1 class="h3 fw-bold mb-1">{{ target_user }}</h1>
+                <div class="small ah-text-muted font-mono">@{{ target_user.username }} &middot; {{ target_user.email }}</div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="ah-badge ah-badge-info">{{ target_user.get_role_display }}</span>
+            {% if target_user.is_superuser %}<span class="ah-badge ah-badge-featured">Superuser</span>{% endif %}
+            {% if target_user.is_suspended %}
+                {% include "components/status_badge.html" with status="closed" label="Suspended" %}
+            {% elif target_user.is_active %}
+                {% include "components/status_badge.html" with status="open" label="Active" %}
+            {% else %}
+                {% include "components/status_badge.html" with status="closed" label="Deactivated" %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not can_modify %}
+        <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-info-circle-fill"></i>
+            <div>
+                {% if target_user == user %}
+                    You cannot modify your own account from the admin panel.
+                {% else %}
+                    Only superusers can modify other superuser accounts.
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="ah-panel p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-exclamation text-warning me-2"></i>Suspension</h2>
+                {% if target_user.is_suspended %}
+                    <div class="ah-panel-subtle p-3 mb-3">
+                        <div class="small fw-semibold text-danger mb-1"><i class="bi bi-slash-circle me-1"></i>Currently Suspended</div>
+                        <div class="small ah-text-secondary">Reason: {{ target_user.suspension_reason|default:"Not recorded" }}</div>
+                        {% if target_user.suspended_at %}<div class="ah-text-muted" style="font-size: 0.75rem;">Since {{ target_user.suspended_at|date:"M d, Y H:i" }}</div>{% endif %}
+                    </div>
+                    {% if can_modify %}
+                        <form method="post" action="{% url 'accounts:admin_user_suspend' target_user.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reactivate">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reactivate Account
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    {% if can_modify %}
+                        <form method="post" action="{% url 'accounts:admin_user_suspend' target_user.pk %}" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="suspend">
+                            {% include "components/form_field.html" with field=suspension_form.reason placeholder="Why is this account being suspended?" %}
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-slash-circle me-1"></i>Suspend Account
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="small ah-text-secondary mb-0">This account is active.</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="ah-panel p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-info-circle text-info me-2"></i>Account Details</h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                    <li class="d-flex justify-content-between"><span class="ah-text-secondary">Email verified</span><span>{% if target_user.email_verified %}<i class="bi bi-check-lg text-success"></i> Yes{% else %}<i class="bi bi-x-lg text-danger"></i> No{% endif %}</span></li>
+                    <li class="d-flex justify-content-between"><span class="ah-text-secondary">Joined</span><span class="font-mono">{{ target_user.date_joined|date:"M d, Y" }}</span></li>
+                    <li class="d-flex justify-content-between"><span class="ah-text-secondary">Game IDs</span><span class="font-mono">{{ target_user.game_ids.count }}</span></li>
+                    <li class="d-flex justify-content-between"><span class="ah-text-secondary">Staff access</span><span>{% if target_user.is_staff %}Yes{% else %}No{% endif %}</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ah-panel p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-building text-info me-2"></i>Organization Memberships</h2>
+                {% if memberships %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        {% for membership in memberships %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold text-truncate me-2">{{ membership.organization.name }}</span>
+                                <span class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <span class="ah-badge ah-badge-info">{{ membership.get_role_display }}</span>
+                                    {% if not membership.is_active %}<span class="ah-badge ah-badge-neutral">Inactive</span>{% endif %}
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">No organization memberships.</p>
+                {% endif %}
+            </div>
+
+            <div class="ah-panel p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-file-earmark-text text-info me-2"></i>Organizer Applications</h2>
+                {% if applications %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        {% for application in applications %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <span class="text-truncate me-2">{{ application.organization_name }}</span>
+                                {% include "components/status_badge.html" with status=application.status %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">No applications submitted.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

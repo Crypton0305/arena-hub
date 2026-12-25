@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% comment %}Organization management: profile, staff roster, invitations, teams.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'organizations:my' %}">My Organizations</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ organization.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            {% if organization.logo %}
+                <img src="{{ organization.logo.url }}" alt="{{ organization.name }}" class="ah-org-emblem-lg">
+            {% else %}
+                <span class="ah-brand-mark" style="width: 3rem; height: 3rem; font-size: 1.3rem;">O</span>
+            {% endif %}
+            <div>
+                <h1 class="h3 fw-bold mb-1">{{ organization.name }}</h1>
+                <div class="small ah-text-secondary d-flex align-items-center gap-2">
+                    {% if organization.is_verified %}
+                        {% include "components/status_badge.html" with status="verified" %}
+                    {% else %}
+                        {% include "components/status_badge.html" with status="closed" label="Unverified" %}
+                    {% endif %}
+                    <span class="font-mono">/{{ organization.slug }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if user.is_platform_admin %}
+                <form method="post" action="{% url 'organizations:verify' organization.slug %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if organization.is_verified %}btn-ah-secondary{% else %}btn-primary{% endif %} btn-sm">
+                        <i class="bi bi-patch-check me-1"></i>{% if organization.is_verified %}Remove Verification{% else %}Mark Verified{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+            <a href="{% url 'teams:create' %}" class="btn btn-ah-secondary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Team</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="ah-panel p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-gear text-info me-2"></i>Organization Profile</h2>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-7">{% include "components/form_field.html" with field=form.name %}</div>
+                        <div class="col-md-5">{% include "components/form_field.html" with field=form.region %}</div>
+                        <div class="col-12">{% include "components/form_field.html" with field=form.tagline %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.website %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.discord_handle %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.email %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.logo %}</div>
+                        <div class="col-12">{% include "components/form_field.html" with field=form.banner %}</div>
+                        <div class="col-12">{% include "components/form_field.html" with field=form.description %}</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4 mt-3"><i class="bi bi-check-lg me-1"></i>Save Profile</button>
+                </form>
+            </div>
+
+            {% if teams %}
+                <div class="ah-panel p-4">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-people text-info me-2"></i>Organization Teams</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                        {% for team in teams %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold text-truncate me-2">{{ team.name }} <span class="ah-badge ah-badge-info ms-1">{{ team.tag }}</span></span>
+                                <span class="ah-text-secondary flex-shrink-0">{{ team.get_game_display }} &middot; {{ team.active_members_count }}/{{ team.max_players }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="ah-panel p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-people text-info me-2"></i>Staff ({{ staff|length }})</h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                    {% for membership in staff %}
+                        <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                            <div class="min-w-0">
+                                <span class="fw-semibold text-truncate d-block">{{ membership.user }}</span>
+                                <span class="ah-text-muted font-mono" style="font-size: 0.75rem;">@{{ membership.user.username }}</span>
+                            </div>
+                            <span class="ah-badge {% if membership.role == 'owner' %}ah-badge-featured{% elif membership.role == 'manager' %}ah-badge-info{% else %}ah-badge-neutral{% endif %} flex-shrink-0">{{ membership.get_role_display }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="small ah-text-muted mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {% if is_owner %}As owner you can invite managers and members. Role changes and removals use the member controls on the account org page.{% else %}Managers can invite member-role staff only.{% endif %}
+                </p>
+            </div>
+
+            <div class="ah-panel p-4 mb-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-person-plus text-info me-2"></i>Invite Staff Member</h2>
+                <form method="post" action="{% url 'organizations:invite' organization.slug %}" novalidate>
+                    {% csrf_token %}
+                    {% include "components/form_field.html" with field=invite_form.username placeholder="ArenaHub username" %}
+                    {% include "components/form_field.html" with field=invite_form.role %}
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Send Invitation</button>
+                </form>
+            </div>
+
+            {% if invitations %}
+                <div class="ah-panel p-4">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-hourglass-split text-warning me-2"></i>Pending Invitations</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        {% for invitation in invitations %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold text-truncate me-2">{{ invitation.invitee }} <span class="ah-text-muted">({{ invitation.get_role_display }})</span></span>
+                                <form method="post" action="{% url 'organizations:invite_cancel' organization.slug invitation.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ah-ghost btn-sm text-danger">Cancel</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

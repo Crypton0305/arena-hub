@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Counter-Strike 2">
+  <rect width="640" height="360" fill="#101620"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/>
+  </g>
+  <rect x="372" y="72" width="196" height="216" rx="8" fill="#182132" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="470" cy="180" r="64" fill="none" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.75"/>
+  <path d="M470 180L586 118" stroke="#fbbf24" stroke-width="2"/>
+  <circle cx="470" cy="180" r="6" fill="#f59e0b"/>
+  <path d="M148 220L228 140H272L192 220Z" fill="#f8fafc" fill-opacity="0.9"/>
+  <path d="M214 220L294 140H326L246 220Z" fill="#f59e0b"/>
+</svg>

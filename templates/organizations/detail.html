@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% comment %}
+Organization profile page with published tournament listings.
+{% endcomment %}
+
+{% block content %}
+<section class="ah-detail-banner">
+    <div class="ah-detail-banner-scrim" aria-hidden="true"></div>
+    <div class="container ah-detail-banner-content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'organizations:list' %}">Organizations</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ organization.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-end g-4">
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="{{ organization.logo_url }}" alt="{{ organization.name }} emblem" class="ah-org-emblem-lg">
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h1 class="h2 fw-bold mb-0">{{ organization.name }}</h1>
+                            {% if organization.is_verified %}
+                                <i class="bi bi-patch-check-fill text-info fs-5" title="Verified Organizer"></i>
+                            {% endif %}
+                        </div>
+                        <div class="small ah-text-secondary mt-1">
+                            {{ organization.tier }} &middot;
+                            <i class="bi bi-geo-alt me-1"></i>{{ organization.region }} &middot;
+                            Founded {{ organization.founded_year }}
+                        </div>
+                    </div>
+                </div>
+                <p class="ah-text-secondary mb-0" style="max-width: 34rem;">
+                    {{ organization.description }}
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="row g-2">
+                    <div class="col-3">
+                        <div class="ah-panel-subtle p-2 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Hosted</div>
+                            <div class="fw-bold font-mono mt-1">{{ organization.events_hosted_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="ah-panel-subtle p-2 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Published</div>
+                            <div class="fw-bold font-mono mt-1">{{ organization.published_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="ah-panel-subtle p-2 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Active</div>
+                            <div class="fw-bold font-mono mt-1 text-info">{{ organization.active_events_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="ah-panel-subtle p-2 text-center h-100">
+                            <div class="ah-text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Prizes</div>
+                            <div class="fw-bold font-mono mt-1 text-success" style="font-size: 0.85rem;">{{ organization.total_prize_distributed }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3 justify-content-lg-end">
+                    <a href="{{ organization.website }}" class="btn btn-ah-secondary btn-sm" rel="noopener">
+                        <i class="bi bi-globe me-1"></i>Website
+                    </a>
+                    <span class="btn btn-ah-ghost btn-sm" style="cursor: default;">
+                        <i class="bi bi-discord me-1"></i>/{{ organization.discord_handle }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ah-section-sm">
+    <div class="container">
+        <div class="ah-section-header">
+            <div>
+                <span class="ah-eyebrow mb-1"><i class="bi bi-trophy"></i>Published Events</span>
+                <h2 class="ah-section-title">Tournaments by {{ organization.short_name }}</h2>
+            </div>
+        </div>
+
+        <div class="ah-status-tabs mb-4">
+            <a class="ah-tab-pill {% if not active_status %}active{% endif %}" href="{% url 'organizations:detail' organization.slug %}">
+                All <span class="ah-tab-count">{{ status_counts.all }}</span>
+            </a>
+            <a class="ah-tab-pill {% if active_status == 'upcoming' %}active{% endif %}" href="{% url 'organizations:detail' organization.slug %}?status=upcoming">
+                Upcoming <span class="ah-tab-count">{{ status_counts.upcoming }}</span>
+            </a>
+            <a class="ah-tab-pill {% if active_status == 'ongoing' %}active{% endif %}" href="{% url 'organizations:detail' organization.slug %}?status=ongoing">
+                Ongoing <span class="ah-tab-count">{{ status_counts.ongoing }}</span>
+            </a>
+            <a class="ah-tab-pill {% if active_status == 'completed' %}active{% endif %}" href="{% url 'organizations:detail' organization.slug %}?status=completed">
+                Completed <span class="ah-tab-count">{{ status_counts.completed }}</span>
+            </a>
+        </div>
+
+        {% if tournaments %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for tournament in tournaments %}
+                    <div class="col">
+                        {% include "components/tournament_card.html" with tournament=tournament %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {% url 'organizations:detail' organization.slug as org_url %}
+            {% include "components/empty_state.html" with icon="bi-trophy" title="No tournaments found" message="This organization has no events matching the selected status right now." cta_url=org_url cta_label="View All Events" %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

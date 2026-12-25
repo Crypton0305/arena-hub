@@ -1,0 +1,40 @@
+{% comment %}
+Reusable Game Card component.
+Usage: {% include "components/game_card.html" with game=game %}
+{% endcomment %}
+<article class="ah-card ah-card-hover ah-game-card">
+    <a href="{% url 'games:detail' game.slug %}" class="ah-game-media">
+        <img src="{{ game.cover_url }}" alt="{{ game.name }}" loading="lazy">
+        <span class="ah-game-short-badge">{{ game.short_name }}</span>
+    </a>
+
+    <div class="ah-card-body d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <h3 class="h6 fw-bold mb-0">
+                <a href="{% url 'games:detail' game.slug %}" class="text-light">{{ game.name }}</a>
+            </h3>
+            <span class="badge text-bg-dark border font-mono" style="border-color: var(--ah-border-strong) !important;">
+                {{ game.team_size }}
+            </span>
+        </div>
+
+        <div class="small ah-text-muted mb-2">
+            {{ game.genre }} &middot; {{ game.platform }}
+        </div>
+
+        <p class="small ah-text-secondary ah-line-clamp-2 mb-3">
+            {{ game.summary }}
+        </p>
+
+        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--ah-border) !important;">
+            <span class="ah-text-secondary">
+                <i class="bi bi-trophy me-1 text-info"></i>
+                <strong class="font-mono text-light">{{ game.active_tournaments_count }}</strong>
+                active {{ game.active_tournaments_count|pluralize:"event,events" }}
+            </span>
+            <a href="{% url 'games:detail' game.slug %}" class="fw-medium">
+                Explore <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</article>

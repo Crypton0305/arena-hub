@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% comment %}The signed-in user's own profile with game IDs and memberships.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Profile</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-0">My Profile</h1>
+        </div>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit Profile
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <!-- Identity card -->
+            <div class="ah-panel p-4 mb-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="{{ user }}" class="ah-org-emblem-lg rounded-circle object-fit-cover">
+                    {% else %}
+                        <span class="ah-brand-mark" style="width: 3.4rem; height: 3.4rem; font-size: 1.5rem;">A</span>
+                    {% endif %}
+                    <div class="min-w-0">
+                        <h2 class="h5 fw-bold mb-1">{{ user }}</h2>
+                        <div class="small ah-text-muted font-mono">@{{ user.username }}</div>
+                    </div>
+                </div>
+
+                <dl class="row row-cols-1 g-2 small mb-0">
+                    <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                        <dt class="ah-text-muted fw-normal">Full Name</dt>
+                        <dd class="mb-0 fw-semibold">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}<span class="ah-text-muted">Not set</span>{% endif %}</dd>
+                    </div>
+                    <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                        <dt class="ah-text-muted fw-normal">Email</dt>
+                        <dd class="mb-0 d-flex align-items-center gap-2">
+                            <span class="fw-semibold font-mono">{{ user.email }}</span>
+                            {% if user.email_verified %}
+                                {% include "components/status_badge.html" with status="verified" %}
+                            {% else %}
+                                {% include "components/status_badge.html" with status="closed" label="Unverified" %}
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                        <dt class="ah-text-muted fw-normal">Country</dt>
+                        <dd class="mb-0 fw-semibold">{% if user.country %}{{ user.country }}{% else %}<span class="ah-text-muted">Not set</span>{% endif %}</dd>
+                    </div>
+                    <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                        <dt class="ah-text-muted fw-normal">Phone</dt>
+                        <dd class="mb-0 fw-semibold">{% if user.phone_number %}<span class="font-mono">{{ user.phone_number }}</span>{% else %}<span class="ah-text-muted">Not set</span>{% endif %}</dd>
+                    </div>
+                    <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                        <dt class="ah-text-muted fw-normal">Discord</dt>
+                        <dd class="mb-0 fw-semibold">{% if user.discord_handle %}<span class="font-mono">{{ user.discord_handle }}</span>{% else %}<span class="ah-text-muted">Not set</span>{% endif %}</dd>
+                    </div>
+                    <div class="col d-flex justify-content-between border-bottom pb-2" style="border-color: var(--ah-border) !important;">
+                        <dt class="ah-text-muted fw-normal">Primary Role</dt>
+                        <dd class="mb-0 fw-semibold">{{ user.get_role_display }}</dd>
+                    </div>
+                    <div class="col">
+                        <dt class="ah-text-muted fw-normal">Bio</dt>
+                        <dd class="mb-0 small ah-text-secondary mt-1">{% if user.bio %}{{ user.bio }}{% else %}<span class="ah-text-muted">No bio yet — tell the community about yourself.</span>{% endif %}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <!-- Memberships -->
+            <div class="ah-panel p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-building text-info me-2"></i>Organization Memberships</h2>
+                {% if memberships %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                        {% for membership in memberships %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold text-truncate me-2">{{ membership.organization.name }}</span>
+                                <span class="ah-badge ah-badge-info flex-shrink-0">{{ membership.get_role_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">Not a member of any organization.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Game IDs -->
+            <div class="ah-panel p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-controller text-info me-2"></i>Game IDs</h2>
+                    <a href="{% url 'accounts:game_id_add' %}" class="btn btn-ah-secondary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Add
+                    </a>
+                </div>
+                {% if game_ids %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                        {% for game_id in game_ids %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <div class="min-w-0 me-2">
+                                    <div class="fw-semibold text-truncate">{{ game_id.game|capfirst }}</div>
+                                    <div class="font-mono ah-text-secondary text-truncate" style="font-size: 0.8rem;">{{ game_id.in_game_id }}</div>
+                                </div>
+                                <a href="{% url 'accounts:game_id_delete' game_id.pk %}" class="btn btn-ah-ghost btn-sm flex-shrink-0 text-danger" aria-label="Remove {{ game_id.in_game_id }}">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">
+                        No game IDs stored yet. Organizers use these to verify rosters during registration.
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Applications -->
+            <div class="ah-panel p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-file-earmark-text text-info me-2"></i>Organizer Applications</h2>
+                {% if applications %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small">
+                        {% for application in applications %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <span class="text-truncate me-2">{{ application.organization_name }}</span>
+                                {% include "components/status_badge.html" with status=application.status %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">No organizer applications submitted.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

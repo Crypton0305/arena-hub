@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% comment %}Organization create/edit form.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="ah-panel p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">{% if is_create %}Create Organization{% else %}Edit {{ form.instance.name }}{% endif %}</h1>
+                <p class="small ah-text-secondary mb-4">
+                    New organizations start unverified. Platform administrators grant the verified badge after review.
+                </p>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-7">{% include "components/form_field.html" with field=form.name %}</div>
+                        <div class="col-md-5">{% include "components/form_field.html" with field=form.region %}</div>
+                        <div class="col-12">{% include "components/form_field.html" with field=form.tagline %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.website %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.discord_handle %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.email %}</div>
+                        <div class="col-md-6">{% include "components/form_field.html" with field=form.logo %}</div>
+                        <div class="col-12">{% include "components/form_field.html" with field=form.banner %}</div>
+                        <div class="col-12">{% include "components/form_field.html" with field=form.description %}</div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>{% if is_create %}Create Organization{% else %}Save Changes{% endif %}</button>
+                        <a href="{% url 'organizations:my' %}" class="btn btn-ah-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% comment %}
+Public registration page — Player or Organizer accounts on the custom User model.
+{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+            <div class="ah-panel p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="ah-brand-mark mb-3" style="width: 2.5rem; height: 2.5rem; font-size: 1.15rem;">A</span>
+                    <h1 class="h4 fw-bold mb-1">Create Your Account</h1>
+                    <p class="ah-text-secondary small mb-0">
+                        Join as a player to compete, or as an organizer to host tournaments.
+                    </p>
+                </div>
+
+                <form method="post" action="{% url 'accounts:register' %}" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 mb-3" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                            <div>{{ form.non_field_errors|striptags }}</div>
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.username placeholder="Choose a unique username" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.email placeholder="you@example.com" %}
+                        </div>
+                        <div class="col-12">
+                            {% include "components/form_field.html" with field=form.role %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.password1 placeholder="Create a strong password" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.password2 placeholder="Repeat your password" %}
+                        </div>
+                        <div class="col-12">
+                            {% include "components/form_field.html" with field=form.accept_terms %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-3">
+                        <button type="submit" class="btn btn-primary py-2">
+                            <i class="bi bi-person-plus me-2"></i>Create Account
+                        </button>
+                    </div>
+                </form>
+
+                <p class="small ah-text-muted text-center mb-0 mt-4">
+                    Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

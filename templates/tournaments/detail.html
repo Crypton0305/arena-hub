@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<!-- ======================= Detail Banner ============================ -->
+<section class="ah-detail-banner">
+    <img src="{{ tournament.banner_url }}" alt="" class="ah-detail-banner-bg" aria-hidden="true">
+    <div class="ah-detail-banner-scrim" aria-hidden="true"></div>
+
+    <div class="container ah-detail-banner-content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Events</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ tournament.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            {% include "components/status_badge.html" with status=tournament.status %}
+            {% include "components/status_badge.html" with status=tournament.registration_status %}
+            {% if tournament.is_featured %}
+                {% include "components/status_badge.html" with status="featured" %}
+            {% endif %}
+        </div>
+
+        <div class="row align-items-end g-4">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 small ah-text-secondary mb-2">
+                    <i class="bi bi-controller text-info"></i>
+                    <a href="{% url 'games:detail' tournament.game_slug %}" class="ah-text-secondary">
+                        {{ tournament.game_name }}
+                    </a>
+                    <span aria-hidden="true">&middot;</span>
+                    <img src="{{ tournament.organizer_logo_url }}" alt="{{ tournament.organizer_name }}" class="ah-org-emblem-sm">
+                    <a href="{% url 'organizations:detail' tournament.organizer_slug %}" class="ah-text-secondary">
+                        {{ tournament.organizer_name }}
+                    </a>
+                    {% if tournament.organizer_verified %}
+                        <i class="bi bi-patch-check-fill text-info" title="Verified Organizer"></i>
+                    {% endif %}
+                </div>
+                <h1 class="h2 fw-bold mb-3">{{ tournament.title }}</h1>
+                <div class="d-flex flex-wrap gap-3 small ah-text-secondary">
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ tournament.start_date }} → {{ tournament.end_date }}</span>
+                    <span><i class="bi bi-diagram-3 me-1"></i>{{ tournament.format }}</span>
+                    <span><i class="bi bi-people me-1"></i>{{ tournament.team_type }}</span>
+                    <span><i class="bi bi-pc-display me-1"></i>{{ tournament.platform }}</span>
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ tournament.region }}</span>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-inline-flex flex-column align-items-lg-end gap-2">
+                    <div>
+                        <div class="small ah-text-muted text-uppercase" style="font-size: 0.72rem;">Prize Pool</div>
+                        <div class="ah-prize-value" style="font-size: 1.6rem;">{{ tournament.prize_pool }}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        {% if tournament.registration_status == 'open' or tournament.registration_status == 'closing_soon' %}
+                            <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                <i class="bi bi-clipboard-plus me-2"></i>Register Your Team
+                            </button>
+                        {% elif tournament.registration_status == 'closing_soon' %}
+                            <button type="button" class="btn btn-warning px-4" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                <i class="bi bi-hourglass-split me-2"></i>Register — Closing Soon
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-ah-secondary px-4" disabled>
+                                <i class="bi bi-lock me-2"></i>Registration Closed
+                            </button>
+                        {% endif %}
+                        <button type="button" class="btn btn-ah-ghost" data-copy-text="">
+                            <i class="bi bi-share me-1"></i>Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Registration Modal -->
+{% include "components/modal.html" with modal_id="registerModal" modal_title="Team Registration" modal_body_template="tournaments/partials/register_modal_body.html" %}
+
+<!-- ======================== Main Content ============================ -->
+<section class="ah-section-sm">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Description -->
+                <div class="ah-panel p-4 mb-4">
+                    <h2 class="h5 fw-bold mb-3">About This Tournament</h2>
+                    <p class="ah-text-secondary mb-0" style="line-height: 1.75;">
+                        {{ tournament.description }}
+                    </p>
+                </div>
+
+                <!-- Prize Breakdown -->
+                <div class="ah-panel p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Prize Pool Breakdown</h2>
+                        <span class="ah-prize-value">{{ tournament.prize_pool }}</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table ah-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Placement</th>
+                                    <th scope="col">Reward</th>
+                                    <th scope="col" class="text-end">Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prize in tournament.prize_breakdown %}
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            {% if forloop.first %}<i class="bi bi-trophy-fill text-warning me-2"></i>{% endif %}
+                                            {{ prize.place }}
+                                        </td>
+                                        <td class="font-mono text-success">{{ prize.amount }}</td>
+                                        <td class="text-end ah-text-secondary font-mono">{{ prize.share }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Rules Accordion -->
+                <div class="ah-panel p-4">
+                    <h2 class="h5 fw-bold mb-3">Tournament Rules</h2>
+                    <div class="accordion accordion-flush" id="rulesAccordion">
+                        {% for section in tournament.rules %}
+                            <div class="accordion-item bg-transparent border-bottom {% if not forloop.last %}border-bottom{% endif %}" style="border-color: var(--ah-border) !important;">
+                                <h3 class="accordion-header">
+                                    <button
+                                        class="accordion-button fw-semibold {% if not forloop.first %}collapsed{% endif %} bg-transparent"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#rules-{{ forloop.counter }}"
+                                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                                        aria-controls="rules-{{ forloop.counter }}"
+                                    >
+                                        {{ section.title }}
+                                    </button>
+                                </h3>
+                                <div
+                                    id="rules-{{ forloop.counter }}"
+                                    class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                                    data-bs-parent="#rulesAccordion"
+                                >
+                                    <div class="accordion-body">
+                                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ah-text-secondary">
+                                            {% for rule in section.items %}
+                                                <li class="d-flex gap-2">
+                                                    <i class="bi bi-dot flex-shrink-0"></i>
+                                                    <span>{{ rule }}</span>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Registration Status Panel -->
+                <div class="ah-panel p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0">Team Capacity</h2>
+                        {% include "components/status_badge.html" with status=tournament.registration_status %}
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="ah-text-secondary">{{ tournament.registered_teams }} registered</span>
+                        <span class="font-mono {% if tournament.spots_remaining == 0 %}text-warning{% else %}text-light{% endif %}">
+                            {{ tournament.max_teams }} total &middot; {{ tournament.spots_remaining }} spot{{ tournament.spots_remaining|pluralize }} left
+                        </span>
+                    </div>
+                    <div class="ah-capacity-track mb-3">
+                        <div
+                            class="ah-capacity-fill {% if tournament.status == 'completed' %}is-completed{% elif tournament.capacity_percent >= 100 %}is-full{% endif %}"
+                            style="width: {{ tournament.capacity_percent }}%;"
+                        ></div>
+                    </div>
+                    <div class="row g-2 small">
+                        <div class="col-6">
+                            <div class="ah-panel-subtle p-2 text-center">
+                                <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Entry Fee</div>
+                                <div class="fw-semibold font-mono">{{ tournament.entry_fee }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="ah-panel-subtle p-2 text-center">
+                                <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Team Format</div>
+                                <div class="fw-semibold">{{ tournament.team_type }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Important Dates -->
+                <div class="ah-panel p-4 mb-4">
+                    <h2 class="h6 fw-bold mb-3">Important Dates</h2>
+                    <div>
+                        {% for milestone in tournament.important_dates %}
+                            <div class="ah-timeline-item">
+                                <span class="ah-timeline-dot"></span>
+                                <div class="fw-semibold small">{{ milestone.label }}</div>
+                                <div class="font-mono small text-info">{{ milestone.date }}</div>
+                                <div class="ah-text-muted" style="font-size: 0.78rem;">{{ milestone.detail }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Organizer Panel -->
+                <div class="ah-panel p-4">
+                    <h2 class="h6 fw-bold mb-3">Organized By</h2>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="{{ tournament.organizer.logo_url }}" alt="{{ tournament.organizer.name }}" class="ah-org-emblem-lg">
+                        <div class="min-w-0">
+                            <div class="fw-bold d-flex align-items-center gap-2">
+                                <span class="text-truncate">{{ tournament.organizer.name }}</span>
+                                {% if tournament.organizer.is_verified %}
+                                    <i class="bi bi-patch-check-fill text-info flex-shrink-0" title="Verified Organizer"></i>
+                                {% endif %}
+                            </div>
+                            <div class="small ah-text-muted">{{ tournament.organizer.tier }} &middot; {{ tournament.organizer.region }}</div>
+                        </div>
+                    </div>
+                    <p class="small ah-text-secondary ah-line-clamp-2 mb-3">
+                        {{ tournament.organizer.description }}
+                    </p>
+                    <div class="row g-2 small mb-3">
+                        <div class="col-6">
+                            <div class="ah-panel-subtle p-2 text-center">
+                                <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Events Hosted</div>
+                                <div class="fw-semibold font-mono">{{ tournament.organizer.events_hosted_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="ah-panel-subtle p-2 text-center">
+                                <div class="ah-text-muted" style="font-size: 0.7rem; text-transform: uppercase;">Prizes Paid</div>
+                                <div class="fw-semibold font-mono">{{ tournament.organizer.total_prize_distributed }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'organizations:detail' tournament.organizer_slug %}" class="btn btn-ah-secondary btn-sm w-100">
+                        View Organizer Profile <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== Related Tournaments ========================= -->
+{% if related_tournaments %}
+    <section class="ah-section ah-section-border">
+        <div class="container">
+            <div class="ah-section-header">
+                <div>
+                    <span class="ah-eyebrow mb-1"><i class="bi bi-controller"></i>More {{ tournament.game_name }} Events</span>
+                    <h2 class="ah-section-title">Related tournaments</h2>
+                </div>
+                <a href="{% url 'games:detail' tournament.game_slug %}" class="btn btn-ah-secondary btn-sm">
+                    All {{ tournament.game_name }} Events <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for related in related_tournaments %}
+                    <div class="col">
+                        {% include "components/tournament_card.html" with tournament=related %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var shareButton = document.querySelector("[data-copy-text]");
+        if (shareButton) {
+            shareButton.setAttribute("data-copy-text", window.location.href);
+        }
+    })();
+</script>
+{% endblock %}

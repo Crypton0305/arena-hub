@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:detail' tournament_slug %}">{{ tournament.title }}</a></li>
+            <li class="breadcrumb-item active">Matches</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">{{ tournament.title }} - Match Schedule</h1>
+    
+    {% if not can_view %}
+        <div class="alert alert-warning" role="alert">
+            Match details are only visible to tournament organizers and registered team members.
+        </div>
+    {% endif %}
+
+    <div class="row">
+        {% for match in matches %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ match.tournament.title }}</h5>
+                    <p class="card-text">
+                        <strong>Match {{ match.match_number }}</strong><br>
+                        {% if match.group %}
+                            Group {{ match.group.name }}
+                        {% endif %}
+                        <br>
+                        {% if match.is_scheduled %}
+                            <span class="badge bg-primary">Scheduled</span>
+                        {% elif match.is_completed %}
+                            <span class="badge bg-success">Completed</span>
+                        {% else %}
+                            <span class="badge bg-warning">Cancelled</span>
+                        {% endif %}
+                    </p>
+                    {% if can_view %}
+                        <a href="{% url 'matches:match_detail' tournament_slug match.id %}" class="btn btn-primary btn-sm">View Details</a>
+                    {% else %}
+                        <a href="{% url 'matches:match_detail' tournament_slug match.id %}" class="btn btn-secondary btn-sm disabled">Details Restricted</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info" role="alert">
+            No matches found for this tournament.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

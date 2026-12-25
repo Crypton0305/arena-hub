@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% comment %}Role-aware account hub for players, organizers, and admins.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Welcome back, {{ user }}</h1>
+            <p class="ah-text-secondary mb-0">
+                <i class="bi bi-person-badge me-1"></i>{{ user.get_role_display }}
+                &middot; Member since {{ user.date_joined|date:"M Y" }}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'accounts:profile' %}" class="btn btn-ah-secondary btn-sm">
+                <i class="bi bi-person me-1"></i>My Profile
+            </a>
+            <a href="{% url 'tournaments:list' %}" class="btn btn-primary btn-sm">
+                <i class="bi bi-trophy me-1"></i>Browse Events
+            </a>
+        </div>
+    </div>
+
+    {% if not user.email_verified %}
+        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div class="flex-grow-1">
+                <strong>Email not verified.</strong>
+                Confirm <span class="font-mono">{{ user.email }}</span> to secure your account.
+            </div>
+            <form method="post" action="{% url 'accounts:resend_verification' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-dark">Resend Verification Email</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if user.is_suspended %}
+        <div class="alert alert-danger d-flex align-items-center gap-3" role="alert">
+            <i class="bi bi-slash-circle-fill fs-5"></i>
+            <div>
+                <strong>Your account is suspended.</strong>
+                {% if user.suspension_reason %}Reason: {{ user.suspension_reason }}{% endif %}
+                Contact <a href="{% url 'core:contact' %}" class="alert-link">support</a> to appeal.
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Account status -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="ah-panel p-4 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-check text-info me-2"></i>Account Status</h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                    <li class="d-flex justify-content-between align-items-center">
+                        <span class="ah-text-secondary">Email verified</span>
+                        {% if user.email_verified %}
+                            {% include "components/status_badge.html" with status="verified" %}
+                        {% else %}
+                            {% include "components/status_badge.html" with status="closed" label="Pending" %}
+                        {% endif %}
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center">
+                        <span class="ah-text-secondary">Account status</span>
+                        {% if user.is_suspended %}
+                            {% include "components/status_badge.html" with status="closed" label="Suspended" %}
+                        {% else %}
+                            {% include "components/status_badge.html" with status="open" label="Active" %}
+                        {% endif %}
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center">
+                        <span class="ah-text-secondary">Primary role</span>
+                        <span class="ah-badge ah-badge-info">{{ user.get_role_display }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center">
+                        <span class="ah-text-secondary">Game IDs stored</span>
+                        <span class="font-mono">{{ game_ids|length }} / 8</span>
+                    </li>
+                </ul>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-ah-secondary btn-sm">Manage Profile</a>
+                    <a href="{% url 'accounts:password_change' %}" class="btn btn-ah-ghost btn-sm">
+                        <i class="bi bi-key me-1"></i>Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organizations -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="ah-panel p-4 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-building text-info me-2"></i>My Organizations</h2>
+                {% if memberships %}
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        {% for membership in memberships %}
+                            <div class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <div class="min-w-0 me-2">
+                                    <div class="small fw-semibold text-truncate">{{ membership.organization.name }}</div>
+                                    <div class="ah-text-muted" style="font-size: 0.75rem;">{{ membership.get_role_display }}</div>
+                                </div>
+                                {% if membership.can_manage %}
+                                    <a href="{% url 'accounts:organization_manage' membership.organization.slug %}" class="btn btn-ah-ghost btn-sm flex-shrink-0">Manage</a>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="small ah-text-secondary mb-3">You are not a member of any organization yet.</p>
+                {% endif %}
+                <div class="d-grid mt-auto">
+                    {% if not pending_application and not user.has_organizer_access %}
+                        <a href="{% url 'accounts:organizer_apply' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-building-gear me-1"></i>Become an Organizer
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:organizer_dashboard' %}" class="btn btn-ah-secondary btn-sm">Organizer Hub</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Organizer applications -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="ah-panel p-4 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-file-earmark-text text-info me-2"></i>Organizer Applications</h2>
+                {% if applications %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        {% for application in applications %}
+                            <li class="d-flex justify-content-between align-items-center ah-panel-subtle p-2 px-3">
+                                <span class="text-truncate me-2">{{ application.organization_name }}</span>
+                                {% include "components/status_badge.html" with status=application.status %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">
+                        No applications yet. Apply to run tournaments as a verified organizer.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if user.is_platform_admin %}
+            <div class="col-12">
+                <div class="ah-cta-panel d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-1"><i class="bi bi-shield-check me-2 text-info"></i>Platform Administration</h2>
+                        <p class="small ah-text-secondary mb-0">Review organizer applications, manage users, and moderate the platform.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'accounts:admin_panel' %}" class="btn btn-primary btn-sm">Open Admin Panel</a>
+                        <a href="{% url 'accounts:admin_applications' %}" class="btn btn-ah-secondary btn-sm">Applications</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% comment %}Confirm removal of a game-specific player ID.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="ah-panel p-4 p-md-5 text-center">
+                <div class="ah-empty-state-icon mb-3 mx-auto">
+                    <i class="bi bi-trash3"></i>
+                </div>
+                <h1 class="h5 fw-bold mb-2">Remove Game ID</h1>
+                <p class="small ah-text-secondary mb-1">
+                    Remove <strong class="font-mono text-light">{{ game_id.in_game_id }}</strong>
+                    for <strong>{{ game_id.game }}</strong> from your profile?
+                </p>
+                <p class="small ah-text-muted mb-4">This action cannot be undone.</p>
+
+                <form method="post" action="{% url 'accounts:game_id_delete' game_id.pk %}">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="submit" class="btn btn-danger px-4">Remove Game ID</button>
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-ah-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

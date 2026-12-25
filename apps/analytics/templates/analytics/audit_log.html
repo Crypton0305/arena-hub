@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'analytics:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Audit Log</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">Audit Log</h1>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <select class="form-select" id="actionFilter" onchange="filterAuditLog()">
+                    <option value="">All Actions</option>
+                    {% for choice in action_choices %}
+                        <option value="{{ choice.0 }}" {% if selected_action == choice.0 %}selected{% endif %}>
+                            {{ choice.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="input-group">
+                <select class="form-select" id="targetFilter" onchange="filterAuditLog()">
+                    <option value="">All Target Types</option>
+                    {% for choice in target_choices %}
+                        <option value="{{ choice.0 }}" {% if selected_target == choice.0 %}selected{% endif %}>
+                            {{ choice.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="date" class="form-control" id="startDate" value="{{ selected_start_date|default:'' }}" onchange="filterAuditLog()">
+                <input type="date" class="form-control" id="endDate" value="{{ selected_end_date|default:'' }}" onchange="filterAuditLog()">
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target Type</th>
+                <th>Target</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in audit_entries %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ entry.timestamp|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ entry.actor.username|default:"system" }}</td>
+                <td>{{ entry.get_action_display|truncatewords:3 }}</td>
+                <td>{{ entry.get_target_type_display }}</td>
+                <td>{{ entry.target_repr|truncatewords:5 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No audit entries match the selected filters.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterAuditLog() {
+    const actionFilter = document.getElementById('actionFilter').value;
+    const targetFilter = document.getElementById('targetFilter').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+
+    // Send filter values to server via AJAX or just reload with new params
+    // For simplicity, we'll just update the URL parameters
+    const url = new URL(window.location.href);
+    if (actionFilter) url.searchParams.set('action', actionFilter); else url.searchParams.delete('action');
+    if (targetFilter) url.searchParams.set('target_type', targetFilter); else url.searchParams.delete('target_type');
+    if (startDate) url.searchParams.set('start_date', startDate); else url.searchParams.delete('start_date');
+    if (endDate) url.searchParams.set('end_date', endDate); else url.searchParams.delete('end_date');
+    window.location.href = url;
+}
+</script>
+{% endblock %}

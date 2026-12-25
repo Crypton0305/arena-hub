@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% comment %}
+Organization directory with search.
+{% endcomment %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Organizations</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-1">Esports Organizations</h1>
+            <p class="ah-text-secondary mb-0">
+                Verified organizers publishing tournaments across supported titles.
+            </p>
+        </div>
+        <div class="small ah-text-muted font-mono">
+            {{ organizations|length }} of {{ total_organizations }} organizations
+        </div>
+    </div>
+
+    <form method="get" action="{% url 'organizations:list' %}" class="ah-filter-bar mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-8">
+                <label class="form-label" for="orgSearch">Search Organizations</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input
+                        type="search"
+                        name="q"
+                        id="orgSearch"
+                        class="form-control"
+                        placeholder="Search by name, focus area, or region..."
+                        value="{{ search_query }}"
+                        aria-label="Search organizations"
+                    >
+                </div>
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+                {% if search_query %}
+                    <a href="{% url 'organizations:list' %}" class="btn btn-ah-ghost">Reset</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    {% if organizations %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for org in organizations %}
+                <div class="col">
+                    {% include "components/organization_card.html" with org=org %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% include "components/empty_state.html" with icon="bi-building" title="No organizations found" message="No organizations match your search. Try a different keyword or browse the full directory." cta_url="/organizations/" cta_label="Clear Search" %}
+    {% endif %}
+</div>
+{% endblock %}

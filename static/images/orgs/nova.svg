@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Nova Competitive">
+  <rect width="96" height="96" rx="18" fill="#161f32"/>
+  <rect x="2" y="2" width="92" height="92" rx="16" fill="none" stroke="#33415c" stroke-width="2"/>
+  <polygon points="48,18 54,42 78,48 54,54 48,78 42,54 18,48 42,42" fill="#8b5cf6"/>
+  <circle cx="48" cy="48" r="7" fill="#f8fafc"/>
+</svg>

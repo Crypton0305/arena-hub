@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static %}
+{% load chart_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            <li class="breadcrumb-item active">Dashboard</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">Organizer Dashboard</h1>
+
+    <!-- KPI Cards Row -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-xl-2 mb-3">
+            <div class="card text-white bg-primary o-higher">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Total Tournaments</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title mb-0">{{ kpis.total_tournaments }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xl-2 mb-3">
+            <div class="card text-white bg-warning o-higher">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Pending Teams</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title mb-0">{{ kpis.pending_registrations }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xl-2 mb-3">
+            <div class="card text-white bg-success o-higher">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Approved Teams</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title mb-0">{{ kpis.approved_teams }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xl-2 mb-3">
+            <div class="card text-white bg-info o-higher">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Completed Matches</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title mb-0">{{ kpis.completed_matches }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 col-xl-2 mb-3">
+            <div class="card text-white bg-danger o-higher">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Upcoming Matches</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title mb-0">{{ kpis.upcoming_matches }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xl-2 mb-3">
+            <div class="card text-white bg-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Total Kills Logged</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title mb-0">{{ kpis.total_kills }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Visualizations Row -->
+    <div class="row mb-4">
+        <!-- Registrations Over Time Chart -->
+        <div class="col-12 col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Registrations Over Time</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="registrationsChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Teams by Points Chart -->
+        <div class="col-12 col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Top Teams by Points</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="topTeamsChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Audit Log -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Recent Audit Log Entries</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive-small">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Actor</th>
+                                    <th>Action</th>
+                                    <th>Target</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in recent_audit %}
+                                <tr>
+                                    <td>{{ entry.timestamp|date:"H:i" }}</td>
+                                    <td>{{ entry.actor.username|default:"system" }}</td>
+                                    <td>{{ entry.get_action_display|truncatewords:3 }}</td>
+                                    <td>{{ entry.target_repr|truncatewords:4 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No audit entries.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script>
+    // Registrations Over Time Chart
+    const registrationsCtx = document.getElementById('registrationsChart').getContext('2d');
+    const registrationsChart = new Chart(registrationsCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for item in registrations_data %}'{{ item.month }}',{% endfor %}],
+            datasets: [{
+                label: 'Registrations',
+                data: [{% for item in registrations_data %}{{ item.count }},{% endfor %}],
+                borderColor: 'rgb(53, 162, 235)',
+                backgroundColor: 'rgba(53, 162, 235, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Top Teams by Points Chart
+    const topTeamsCtx = document.getElementById('topTeamsChart').getContext('2d');
+    const topTeamsChart = new Chart(topTeamsCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in top_teams_data %}'{{ item.team__name }}',{% endfor %}],
+            datasets: [{
+                label: 'Total Points',
+                data: [{% for item in top_teams_data %}{{ item.total_points|default:0 }},{% endfor %}],
+                backgroundColor: 'rgba(75, 192, 192, 0.6)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

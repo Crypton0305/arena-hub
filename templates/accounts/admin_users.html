@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% comment %}User management list with search (platform admins only).{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'accounts:admin_panel' %}">Admin Panel</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Users</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-0">User Management</h1>
+        </div>
+        <div class="small ah-text-muted font-mono">{{ total_users }} user{{ total_users|pluralize }}</div>
+    </div>
+
+    <form method="get" action="{% url 'accounts:admin_users' %}" class="ah-filter-bar mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-8">
+                <label class="form-label" for="userSearch">Search Users</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" name="q" id="userSearch" class="form-control" placeholder="Search by username or email..." value="{{ search_query }}" aria-label="Search users">
+                </div>
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+                {% if search_query %}<a href="{% url 'accounts:admin_users' %}" class="btn btn-ah-ghost">Reset</a>{% endif %}
+            </div>
+        </div>
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="ah-panel p-0 overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table ah-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">User</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in page_obj.object_list %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold">{{ account }}</span>
+                                    <div class="ah-text-muted font-mono" style="font-size: 0.75rem;">@{{ account.username }}</div>
+                                </td>
+                                <td class="font-mono" style="font-size: 0.82rem;">
+                                    {{ account.email }}
+                                    {% if account.email_verified %}
+                                        <i class="bi bi-patch-check-fill text-info ms-1" title="Verified"></i>
+                                    {% endif %}
+                                </td>
+                                <td><span class="ah-badge ah-badge-info">{{ account.get_role_display }}</span></td>
+                                <td class="d-flex flex-wrap gap-1">
+                                    {% if account.is_suspended %}
+                                        {% include "components/status_badge.html" with status="closed" label="Suspended" %}
+                                    {% elif not account.is_active %}
+                                        {% include "components/status_badge.html" with status="closed" label="Deactivated" %}
+                                    {% else %}
+                                        {% include "components/status_badge.html" with status="open" label="Active" %}
+                                    {% endif %}
+                                    {% if account.is_superuser %}<span class="ah-badge ah-badge-featured">Superuser</span>{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'accounts:admin_user_detail' account.pk %}" class="btn btn-ah-secondary btn-sm">Manage</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% include "partials/pagination.html" %}
+    {% else %}
+        {% include "components/empty_state.html" with icon="bi-people" title="No users found" message="No accounts match your search criteria." cta_url="/accounts/admin-panel/users/" cta_label="Clear Search" %}
+    {% endif %}
+</div>
+{% endblock %}

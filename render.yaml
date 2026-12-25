@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: arenahub
+    env: python
+    runtime: python3.11
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+    startCommand: gunicorn config.wsgi:application --log-file -
+    envVars:
+      - key: SECRET_KEY
+        fromSecret: secret_key
+      - key: DEBUG
+        value: false
+      - key: ALLOWED_HOSTS
+        fromValue: *.onrender.com,arenahub.onrender.com,127.0.0.1,localhost
+      - key: DATABASE_URL
+        fromDatabase: postgres
+      - key: CLOUDINARY_URL
+        fromService: cloudinary
+      - key: EMAIL_HOST_USER
+        fromSecret: email_user
+      - key: EMAIL_HOST_PASSWORD
+        fromSecret: email_password
+      - key: DEFAULT_FROM_EMAIL
+        value: "ArenaHub <noreply@arenahub.local>"
+      - key: SECURE_SSL_REDIRECT
+        value: true
+      - key: SECURE_HSTS_SECONDS
+        value: 31536000
+      - key: SECURE_HSTS_INCLUDE_SUBDOMAINS
+        value: true
+      - key: SECURE_HSTS_PRELOAD
+        value: true
+      - key: CSRF_TRUSTED_ORIGINS
+        fromValue: https://*.onrender.com,https://arenahub.onrender.com
+  - type: postgresql
+    name: postgres
+    plan: free
+    autoStart: true
+    autoRestart: true
+  - type: cloudinary
+    name: cloudinary
+    plan: free

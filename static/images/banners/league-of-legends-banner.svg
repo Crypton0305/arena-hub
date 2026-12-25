@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-label="League of Legends Tournament Banner">
+  <rect width="1200" height="480" fill="#0e1422"/>
+  <g stroke="#1d273b" stroke-width="1">
+    <path d="M0 120H1200M0 240H1200M0 360H1200M240 0V480M480 0V480M720 0V480M960 0V480"/>
+  </g>
+  <polygon points="940,86 1084,168 1084,312 940,394 796,312 796,168" fill="#151f33" stroke="#eab308" stroke-opacity="0.55" stroke-width="2.5"/>
+  <polygon points="940,142 1036,196 1036,284 940,338 844,284 844,196" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M940 176L968 296H912Z" fill="#eab308"/>
+  <path d="M892 256H988" stroke="#f8fafc" stroke-width="3.5" stroke-opacity="0.85"/>
+  <rect x="40" y="40" width="140" height="4" rx="2" fill="#eab308"/>
+</svg>

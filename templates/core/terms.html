@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% comment %}
+Public Terms & Conditions page.
+{% endcomment %}
+
+{% block content %}
+<section class="ah-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Terms &amp; Conditions</li>
+                    </ol>
+                </nav>
+                <h1 class="ah-hero-title" style="font-size: clamp(1.9rem, 3.4vw, 2.6rem);">
+                    Terms &amp; Conditions
+                </h1>
+                <p class="ah-hero-lead ah-text-muted">
+                    Last updated: December 2026
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ah-section-sm">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="ah-panel p-3 position-sticky" style="top: calc(var(--ah-navbar-height) + 1.5rem);">
+                    <h2 class="ah-footer-heading">Contents</h2>
+                    <nav>
+                        <a class="ah-toc-link" href="#acceptance">1. Acceptance</a>
+                        <a class="ah-toc-link" href="#accounts">2. Accounts</a>
+                        <a class="ah-toc-link" href="#conduct">3. User Conduct</a>
+                        <a class="ah-toc-link" href="#tournaments">4. Tournaments</a>
+                        <a class="ah-toc-link" href="#organizers">5. Organizer Duties</a>
+                        <a class="ah-toc-link" href="#payments">6. Entry Fees &amp; Prizes</a>
+                        <a class="ah-toc-link" href="#content">7. Content &amp; IP</a>
+                        <a class="ah-toc-link" href="#disclaimers">8. Disclaimers</a>
+                        <a class="ah-toc-link" href="#termination">9. Termination</a>
+                        <a class="ah-toc-link" href="#law">10. Governing Terms</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="ah-panel p-4 p-md-5 ah-prose">
+                    <h2 id="acceptance">1. Acceptance of Terms</h2>
+                    <p>
+                        By creating an ArenaHub account or using any part of the platform, you
+                        agree to these Terms &amp; Conditions and the
+                        <a href="{% url 'core:privacy' %}">Privacy Policy</a>. If you do not
+                        agree, do not use the platform.
+                    </p>
+
+                    <h2 id="accounts">2. Accounts</h2>
+                    <p><strong>Eligibility.</strong> You must meet the minimum age requirement of your jurisdiction and provide accurate registration information.</p>
+                    <p><strong>Responsibility.</strong> You are responsible for all activity on your account and for keeping your credentials confidential.</p>
+                    <p><strong>One account per person.</strong> Duplicate accounts used to circumvent bans or manipulate registrations are prohibited.</p>
+
+                    <h2 id="conduct">3. User Conduct</h2>
+                    <p>You agree not to: cheat, use unauthorized software, impersonate others, harass participants or organizers, manipulate match results, exploit platform bugs, or attempt unauthorized access to other accounts or systems.</p>
+
+                    <h2 id="tournaments">4. Tournaments &amp; Registration</h2>
+                    <p><strong>Registrations.</strong> Tournament registrations are subject to each event's published rules, formats, capacity limits, and deadlines shown on the event page.</p>
+                    <p><strong>Check-in.</strong> Failure to check in within the grace period defined in a tournament's rules may result in forfeit.</p>
+                    <p><strong>Results.</strong> Verified match results and standings are final unless successfully appealed through the tournament's dispute process within the stated window.</p>
+
+                    <h2 id="organizers">5. Organizer Responsibilities</h2>
+                    <p>Organizers must publish complete rules before registration opens, administer matches fairly and punctually, resolve disputes transparently, and distribute announced prizes according to the published breakdown.</p>
+
+                    <h2 id="payments">6. Entry Fees &amp; Prize Pools</h2>
+                    <p>Some events may charge entry fees; the amount is always displayed before registration. Prize pools and breakdowns are announced on each event page. ArenaHub's role in payment processing, if any, will be disclosed at checkout in a future phase.</p>
+
+                    <h2 id="content">7. Content &amp; Intellectual Property</h2>
+                    <p>You retain ownership of content you submit (profiles, team names, event branding). By submitting, you grant ArenaHub the limited license needed to display it on the platform. Game titles, logos, and trademarks belong to their respective publishers.</p>
+
+                    <h2 id="disclaimers">8. Disclaimers</h2>
+                    <p>The platform is provided "as is" without warranties of any kind. ArenaHub does not guarantee uninterrupted availability and is not liable for organizer decisions, third-party game service outages, or forfeits caused by missed check-ins.</p>
+
+                    <h2 id="termination">9. Suspension &amp; Termination</h2>
+                    <p>We may suspend or terminate accounts that violate these terms, with notice where practicable. Organizers repeatedly failing their obligations may lose verified status.</p>
+
+                    <h2 id="law">10. Governing Terms</h2>
+                    <p>
+                        These terms are governed by the laws applicable to the platform operator's
+                        principal place of business. Questions about these terms can be sent via
+                        the <a href="{% url 'core:contact' %}">contact form</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

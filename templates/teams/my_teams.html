@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% comment %}Teams the signed-in user belongs to, plus pending invitations.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-0">My Teams</h1>
+            <p class="ah-text-secondary small mb-0">Rosters you play on and invitations waiting for you.</p>
+        </div>
+        {% if can_create_team %}
+            <a href="{% url 'teams:create' %}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Create Team
+            </a>
+        {% else %}
+            <span class="small ah-text-muted">
+                <i class="bi bi-info-circle me-1"></i>Verify your email in your
+                <a href="{% url 'accounts:dashboard' %}">dashboard</a> to create a team.
+            </span>
+        {% endif %}
+    </div>
+
+    {% if pending_invitations %}
+        <div class="ah-panel p-4 mb-4">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-envelope-open text-warning me-2"></i>Invitations</h2>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                {% for invitation in pending_invitations %}
+                    <li class="ah-panel-subtle p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="min-w-0">
+                            <a href="{% url 'teams:detail' invitation.team.slug %}" class="fw-semibold text-light">{{ invitation.team.name }}</a>
+                            <span class="ah-badge ah-badge-info ms-2">{{ invitation.team.tag }}</span>
+                            <div class="small ah-text-secondary">{{ invitation.team.get_game_display }} &middot; {{ invitation.team.team_type }} &middot; invited by {{ invitation.inviter|default:"the captain" }}</div>
+                            {% if invitation.message %}<div class="small ah-text-muted fst-italic mt-1">"{{ invitation.message }}"</div>{% endif %}
+                        </div>
+                        <form method="post" action="{% url 'teams:invite_respond' invitation.pk %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="accept" class="btn btn-primary btn-sm">Accept</button>
+                            <button type="submit" name="action" value="decline" class="btn btn-ah-secondary btn-sm">Decline</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if memberships %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            {% for membership in memberships %}
+                <div class="col">
+                    <article class="ah-card ah-card-hover h-100">
+                        <div class="ah-card-body d-flex flex-column h-100">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h2 class="h6 fw-bold mb-0 text-truncate">
+                                    <a href="{% url 'teams:detail' membership.team.slug %}" class="text-light">{{ membership.team.name }}</a>
+                                </h2>
+                                <span class="ah-badge {% if membership.role == 'captain' %}ah-badge-featured{% else %}ah-badge-neutral{% endif %} flex-shrink-0">{{ membership.get_role_display }}</span>
+                            </div>
+                            <div class="small ah-text-muted mb-3">
+                                [{{ membership.team.tag }}] &middot; {{ membership.team.get_game_display }} &middot; {{ membership.team.team_type }}
+                                {% if membership.team.organization %} &middot; <i class="bi bi-building"></i> {{ membership.team.organization.name }}{% endif %}
+                            </div>
+                            <div class="ah-capacity-track mb-2">
+                                <div class="ah-capacity-fill" style="width: {% widthratio membership.team.active_members_count membership.team.max_players 100 %}%;"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-auto small">
+                                <span class="ah-text-secondary"><i class="bi bi-people me-1"></i>{{ membership.team.active_members_count }} / {{ membership.team.max_players }} players</span>
+                                {% if membership.role == 'captain' %}
+                                    <a href="{% url 'teams:edit' membership.team.slug %}" class="btn btn-ah-secondary btn-sm"><i class="bi bi-gear me-1"></i>Manage</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif not pending_invitations %}
+        {% url 'teams:create' as create_url %}
+        {% include "components/empty_state.html" with icon="bi-people" title="You are not on a team yet" message="Create a team as captain, or wait for a captain to invite you to their roster." cta_url=create_url cta_label="Create Team" %}
+    {% endif %}
+</div>
+{% endblock %}

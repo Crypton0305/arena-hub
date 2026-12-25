@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% comment %}Organizer application form.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="ah-panel p-4 p-md-5">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Become an Organizer</li>
+                    </ol>
+                </nav>
+                <h1 class="h4 fw-bold mb-1">Become an Organizer</h1>
+                <p class="small ah-text-secondary mb-4">
+                    Apply to host tournaments on ArenaHub. Platform administrators review every
+                    application before your organization goes live.
+                </p>
+
+                <form method="post" action="{% url 'accounts:organizer_apply' %}" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            {% include "components/form_field.html" with field=form.organization_name placeholder="Your organization's name" %}
+                        </div>
+                        <div class="col-md-5">
+                            {% include "components/form_field.html" with field=form.region placeholder="e.g. South Asia & Global" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.website placeholder="https://..." %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.discord_handle placeholder="discord_username" %}
+                        </div>
+                        <div class="col-12">
+                            {% include "components/form_field.html" with field=form.description placeholder="Describe your organization and planned events (50+ characters)..." %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-send me-1"></i>Submit Application
+                        </button>
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-ah-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% comment %}Platform administration hub with statistics.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Admin Panel</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-0">Platform Administration</h1>
+        </div>
+        <a href="{% url 'admin:index' %}" class="btn btn-ah-secondary btn-sm">
+            <i class="bi bi-shield-lock me-1"></i>Django Admin Portal
+        </a>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+        <div class="col">
+            <div class="ah-panel p-3 text-center">
+                <div class="ah-hero-stat-value font-mono">{{ stats.total_users }}</div>
+                <div class="ah-hero-stat-label">Total Users</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ah-panel p-3 text-center">
+                <div class="ah-hero-stat-value font-mono">{{ stats.pending_applications }}</div>
+                <div class="ah-hero-stat-label">Pending Applications</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ah-panel p-3 text-center">
+                <div class="ah-hero-stat-value font-mono">{{ stats.total_organizations }}</div>
+                <div class="ah-hero-stat-label">Organizations</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ah-panel p-3 text-center">
+                <div class="ah-hero-stat-value font-mono">{{ stats.suspended_users }}</div>
+                <div class="ah-hero-stat-label">Suspended Users</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ah-panel p-3 text-center">
+                <div class="ah-hero-stat-value font-mono">{{ stats.unverified_emails }}</div>
+                <div class="ah-hero-stat-label">Unverified Emails</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="ah-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-file-earmark-check text-info me-2"></i>Recent Applications</h2>
+                    <a href="{% url 'accounts:admin_applications' %}" class="btn btn-ah-secondary btn-sm">Review All</a>
+                </div>
+                {% if recent_applications %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        {% for application in recent_applications %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <div class="min-w-0 me-2">
+                                    <span class="fw-semibold text-truncate d-block">{{ application.organization_name }}</span>
+                                    <span class="ah-text-muted font-mono" style="font-size: 0.75rem;">by @{{ application.user.username }}</span>
+                                </div>
+                                {% include "components/status_badge.html" with status=application.status %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">No applications received yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="ah-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-people text-info me-2"></i>Newest Users</h2>
+                    <a href="{% url 'accounts:admin_users' %}" class="btn btn-ah-secondary btn-sm">Manage Users</a>
+                </div>
+                {% if recent_users %}
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        {% for account in recent_users %}
+                            <li class="ah-panel-subtle p-2 px-3 d-flex justify-content-between align-items-center">
+                                <div class="min-w-0 me-2">
+                                    <span class="fw-semibold text-truncate d-block">{{ account }}</span>
+                                    <span class="ah-text-muted font-mono" style="font-size: 0.75rem;">@{{ account.username }}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    {% if account.is_suspended %}
+                                        {% include "components/status_badge.html" with status="closed" label="Suspended" %}
+                                    {% endif %}
+                                    <a href="{% url 'accounts:admin_user_detail' account.pk %}" class="btn btn-ah-ghost btn-sm">View</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="small ah-text-secondary mb-0">No users registered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

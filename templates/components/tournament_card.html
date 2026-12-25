@@ -1,0 +1,28 @@
+<!-- Tournament Card Component -->
+<div class="card h-100 tournament-card">
+    <div class="card-img-wrapper">
+        <img src="{{ tournament.banner_url }}" class="card-img-top" alt="{{ tournament.title }}">
+    </div>
+    <div class="card-body p-3">
+        <h6 class="card-title text-truncate line-clamp-2">{{ tournament.title }}</h6>
+        <p class="card-text small ah-text-secondary mb-2">
+            <i class="bi bi-controller me-1"></i>{{ tournament.game_name }}
+        </p>
+        <p class="card-text small ah-text-secondary">
+            <i class="bi bi-calendar3 me-1"></i>{{ tournament.start_date|slice:":10" }}
+        </p>
+        {% if tournament.registration_status == 'open' %}
+            <span class="badge bg-success ms-1">Open</span>
+        {% elif tournament.registration_status == 'closing_soon' %}
+            <span class="badge bg-warning text-dark ms-1">Closing Soon</span>
+        {% else %}
+            <span class="badge bg-secondary ms-1">Closed</span>
+        {% endif %}
+    </div>
+    <div class="card-footer p-3 border-top">
+        <div class="d-flex justify-content-between align-items-center small">
+            <span class="ah-text-muted">{{ tournament.registered_teams }}/{{ tournament.max_teams }} teams</span>
+            <a href="{{ tournament.get_absolute_url }}" class="ah-text-primary small">Details</a>
+        </div>
+    </div>
+</div>

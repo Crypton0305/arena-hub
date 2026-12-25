@@ -1,0 +1,23 @@
+# Core Django framework (Django 5.2 LTS supports Python 3.10+)
+Django>=5.2,<5.3
+
+# Environment variable management
+django-environ>=0.12,<1.0
+
+# HTMX integration for Django
+django-htmx>=1.23,<2.0
+
+# Image processing for ImageField (avatars, logos, banners)
+Pillow>=10.4,<13.0
+
+# PostgreSQL database adapter for production
+psycopg[binary]>=3.2,<4.0
+
+# Cloudinary media storage backend for production
+django-cloudinary-storage>=0.3.0
+
+# Production static file serving
+whitenoise>=6.8,<7.0
+
+# Production WSGI HTTP server (Unix/Linux deployments)
+gunicorn>=23.0,<24.0; sys_platform != "win32"

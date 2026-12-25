@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:detail' tournament.slug %}">{{ tournament.title }}</a></li>
+            <li class="breadcrumb-item active">Standings</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">{{ tournament.title }} - Standings</h1>
+    
+    <div class="mb-3">
+        <ul class="nav nav-tabs" id="standingsTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="overall-tab" data-bs-toggle="tab" data-bs-target="#overall" type="button" role="tab" aria-controls="overall" aria-selected="true">Overall</button>
+            </li>
+            {% for group in tournament.groups.all %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="group-{{ group.id }}-tab" data-bs-toggle="tab" data-bs-target="#group-{{ group.id }}" type="button" role="tab" aria-controls="group-{{ group.id }}" aria-selected="false">{{ group.name }}</button>
+                </li>
+                {% endfor %}
+        </ul>
+    </div>
+
+    <div class="tab-content" id="standingsTabContent">
+        <div class="tab-pane fade show active" id="overall" role="tabpanel" aria-labelledby="overall-tab">
+            {% if standings %}
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Team</th>
+                            <th>Group</th>
+                            <th>Points</th>
+                            <th>Placement Points</th>
+                            <th>Kills</th>
+                            <th>Wins</th>
+                            <th>Matches</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for standing in standings %}
+                        <tr>
+                            <td>{{ standing.position }}</td>
+                            <td>{{ standing.team.name }}</td>
+                            <td>{{ standing.group.name|default:"-" }}</td>
+                            <td>{{ standing.total_points }}</td>
+                            <td>{{ standing.total_placement_points }}</td>
+                            <td>{{ standing.total_kills }}</td>
+                            <td>{{ standing.total_wins }}</td>
+                            <td>{{ standing.total_matches }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="alert alert-info">No standings data available yet.</div>
+            {% endif %}
+        </div>
+        {% for group in tournament.groups.all %}
+            <div class="tab-pane fade" id="group-{{ group.id }}" role="tabpanel" aria-labelledby="group-{{ group.id }}-tab">
+                {% if group_standings %}
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Team</th>
+                                <th>Points</th>
+                                <th>Placement Points</th>
+                                <th>Kills</th>
+                                <th>Wins</th>
+                                <th>Matches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for standing in group_standings %}
+                            <tr>
+                                <td>{{ standing.position }}</td>
+                                <td>{{ standing.team.name }}</td>
+                                <td>{{ standing.total_points }}</td>
+                                <td>{{ standing.total_placement_points }}</td>
+                                <td>{{ standing.total_kills }}</td>
+                                <td>{{ standing.total_wins }}</td>
+                                <td>{{ standing.total_matches }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="alert alert-info">No standings data for this group yet.</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

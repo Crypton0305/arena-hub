@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% comment %}Profile editing form.{% endcomment %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="ah-panel p-4 p-md-5">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Profile</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+                    </ol>
+                </nav>
+                <h1 class="h4 fw-bold mb-1">Edit Profile</h1>
+                <p class="small ah-text-secondary mb-4">
+                    Changing your email address will reset verification and send a new confirmation email.
+                </p>
+
+                <form method="post" action="{% url 'accounts:profile_edit' %}" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.first_name placeholder="First name" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.last_name placeholder="Last name" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.display_name placeholder="Public display name" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.email placeholder="you@example.com" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.country placeholder="Country" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.phone_number placeholder="+1 555 000 0000" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.discord_handle placeholder="discord_username" %}
+                        </div>
+                        <div class="col-md-6">
+                            {% include "components/form_field.html" with field=form.avatar %}
+                        </div>
+                        <div class="col-12">
+                            {% include "components/form_field.html" with field=form.bio placeholder="Tell the community about yourself..." %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>Save Changes
+                        </button>
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-ah-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

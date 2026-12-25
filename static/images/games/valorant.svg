@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Valorant">
+  <rect width="640" height="360" fill="#111622"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 90H640M0 180H640M0 270H640M160 0V360M320 0V360M480 0V360"/>
+  </g>
+  <polygon points="0,0 240,0 130,360 0,360" fill="#ef4444" fill-opacity="0.08"/>
+  <circle cx="470" cy="175" r="96" fill="none" stroke="#ef4444" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="470" cy="175" r="56" fill="none" stroke="#f87171" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="10 8"/>
+  <path d="M470 50V95M470 255V300M345 175H395M545 175H595" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="470,162 483,175 470,188 457,175" fill="#ef4444"/>
+  <path d="M210 140L255 220H295L250 140Z" fill="#f8fafc" fill-opacity="0.9"/>
+  <path d="M300 140L278 178H318L340 140Z" fill="#ef4444"/>
+</svg>

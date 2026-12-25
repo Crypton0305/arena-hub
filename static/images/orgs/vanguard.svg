@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Vanguard Gaming League">
+  <rect width="96" height="96" rx="18" fill="#161f32"/>
+  <rect x="2" y="2" width="92" height="92" rx="16" fill="none" stroke="#33415c" stroke-width="2"/>
+  <path d="M22 24H36L48 62L60 24H74L56 74H40Z" fill="#f59e0b"/>
+</svg>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:detail' tournament.slug %}">{{ tournament.title }}</a></li>
+            <li class="breadcrumb-item active">Announcements</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">Announcements - {{ tournament.title }}</h1>
+
+    {% if announcements %}
+        <div class="row">
+            {% for announcement in announcements %}
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ announcement.title }}</h5>
+                            <p class="card-text">{{ announcement.message|truncatewords:30 }}</p>
+                            <small class="text-muted">
+                                {{ announcement.created_at|date:"M d, Y H:i" }}
+                            </small>
+                            {% if announcement.link %}
+                                <br>
+                                <a href="{{ announcement.link }}" class="btn btn-link text-primary small" target="_blank">Open link</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            No announcements yet.
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        {% if user|user_is_org_staff_for:tournament %}
+            <a href="{% url 'notifications:announcement_create' tournament.slug %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Create Announcement
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

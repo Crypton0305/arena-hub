@@ -1,0 +1,29 @@
+{% comment %}
+Tournament results region — HTMX target with id="tournament-results".
+Rendered standalone for HTMX requests and included by tournaments/list.html.
+{% endcomment %}
+<div id="tournament-results">
+    {% if page_obj.object_list %}
+        <div class="d-flex align-items-center justify-content-between mb-3 small ah-text-muted">
+            <span>
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_results }}
+                event{{ total_results|pluralize }}
+            </span>
+            <span class="htmx-indicator">
+                <i class="bi bi-arrow-repeat spin"></i>Updating...
+            </span>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for tournament in page_obj.object_list %}
+                <div class="col">
+                    {% include "components/tournament_card.html" with tournament=tournament %}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% include "partials/pagination.html" %}
+    {% else %}
+        {% include "components/empty_state.html" with icon="bi-search" title="No tournaments found" message="No events match your current search and filters. Try a different game, status, or keyword." cta_url="/tournaments/" cta_label="Clear All Filters" %}
+    {% endif %}
+</div>

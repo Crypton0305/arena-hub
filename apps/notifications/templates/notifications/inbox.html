@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
+            <li class="breadcrumb-item active">Inbox</li>
+        </ol>
+    </nav>
+
+    <h1 class="mb-4">Inbox</h1>
+
+    {% if notifications %}
+        <div class="list-group">
+            {% for notification in notifications %}
+                <a href="#" class="list-group-item list-group-item-action{% if not notification.is_read %} fw-bold text-primary{% endif %}" 
+                   onclick="markNotificationRead({{ notification.id }})">
+                    <div class="d-flex w-100">
+                        <h6 class="mb-1">{{ notification.title }}</h6>
+                        <small>{{ notification.created_at|timesince }} ago</small>
+                    </div>
+                    <p class="mb-1">{{ notification.message|truncatewords:50 }}</p>
+                    {% if notification.link %}
+                        <small>→ <a href="{{ notification.link }}" target="_blank" class="text-secondary small">View</a></small>
+                    {% endif %}
+                </a>
+            {% empty %}
+                <div class="alert alert-info" role="alert">
+                    No notifications yet.
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            No notifications yet.
+        </div>
+    {% endif %}
+
+    {% if unread_count > 0 %}
+        <div class="alert alert-warning mt-3" role="alert">
+            <strong>{{ unread_count }} unread notification{{ unread_count|pluralize }}</strong>
+        </div>
+    {% endif %}
+
+    <div class="mt-3">
+        <button onclick="markAllRead()" class="btn btn-sm btn-outline-primary">Mark all as read</button>
+    </div>
+</div>
+
+<script>
+function markNotificationRead(notificationId) {
+    fetch('/notifications/mark-as-read/' + notificationId + '/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+        }
+    }).then(() => {
+        location.reload();
+    });
+}
+
+function markAllRead() {
+    fetch('/notifications/mark-all-as-read/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+        }
+    }).then(() => {
+        location.reload();
+    });
+}
+
+function getCSRFToken() {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    return csrfToken ? csrfToken.value : '';
+}
+</script>
+{% endblock %}

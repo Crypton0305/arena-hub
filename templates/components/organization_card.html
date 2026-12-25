@@ -1,0 +1,44 @@
+{% comment %}
+Reusable Organization Card component.
+Usage: {% include "components/organization_card.html" with org=org %}
+{% endcomment %}
+<article class="ah-card ah-card-hover h-100">
+    <div class="ah-card-body d-flex flex-column h-100">
+        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <img src="{{ org.logo_url }}" alt="{{ org.name }} emblem" class="ah-org-emblem" loading="lazy">
+                <div class="min-w-0">
+                    <h3 class="h6 fw-bold mb-1 text-truncate">
+                        <a href="{% url 'organizations:detail' org.slug %}" class="text-light">
+                            {{ org.name }}
+                        </a>
+                    </h3>
+                    <div class="small ah-text-muted">
+                        <i class="bi bi-geo-alt me-1"></i>{{ org.region }}
+                    </div>
+                </div>
+            </div>
+            {% if org.is_verified %}
+                <i class="bi bi-patch-check-fill text-info fs-5 flex-shrink-0" title="Verified Organizer"></i>
+            {% endif %}
+        </div>
+
+        <p class="small ah-text-secondary ah-line-clamp-2 mb-3">
+            {{ org.tagline }}
+        </p>
+
+        <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--ah-border) !important;">
+            <div class="d-flex align-items-center gap-3 ah-text-secondary">
+                <span>
+                    <strong class="font-mono text-light">{{ org.published_count }}</strong> published
+                </span>
+                <span>
+                    <strong class="font-mono text-emphasis">{{ org.active_events_count }}</strong> active
+                </span>
+            </div>
+            <a href="{% url 'organizations:detail' org.slug %}" class="fw-medium">
+                Profile <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</article>
